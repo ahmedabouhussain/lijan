@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "حزمة الاجتماع، المحضر، التداول، والتوقيعات."
+  },
+  "entities": {
+    "MeetingPack": [
+      {
+        "id": "tst_pack_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "meeting_id": "tst_mtg_001",
+        "pack_number": "PACK-2026-004",
+        "version_number": 1,
+        "title": "حزمة الاجتماع الرابع",
+        "title_ar": "حزمة الاجتماع الرابع",
+        "description": "الأجندة والمستندات المؤيدة",
+        "document_ids": ["tst_doc_001", "tst_doc_002"],
+        "agenda_item_ids": ["tst_agi_001", "tst_agi_002", "tst_agi_003"],
+        "content_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+        "published_by_name": "أ. خالد المري",
+        "published_at": "2026-04-10T12:00:00Z",
+        "status": "published"
+      }
+    ],
+    "MeetingMinutes": [
+      {
+        "id": "tst_min_001",
+        "organization_id": "tst_org_council_001",
+        "meeting_id": "tst_mtg_001",
+        "committee_id": "tst_com_leg_001",
+        "minutes_number": "MIN-2026-004",
+        "call_to_order": "09:00",
+        "adjournment": "11:05",
+        "present_count": 4,
+        "absent_count": 1,
+        "apologies_count": 0,
+        "quorum_met": true,
+        "previous_minutes_approved": true,
+        "body": "افتتحت الرئيسة الاجتماع، وتم اعتماد المحضر السابق، ثم استُعرض مشروع قانون التحكيم التجاري وأُصدرت التوصية.",
+        "summary_ar": "اعتماد المحضر السابق وإصدار توصية بشأن مشروع القانون.",
+        "generated_by_ai": true,
+        "drafted_by_name": "أ. خالد المري",
+        "reviewed_by_name": "د. نورة السليطي",
+        "approved_by_name": "د. نورة السليطي",
+        "approved_date": "2026-04-17",
+        "issued_date": "2026-04-18",
+        "next_meeting_date": "2026-06-10",
+        "status": "approved"
+      }
+    ],
+    "Deliberation": [
+      {
+        "id": "tst_dlib_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "meeting_id": "tst_mtg_001",
+        "decision_id": "tst_dec_001",
+        "topic": "نطاق تطبيق القانون على التحكيم المؤسسي",
+        "topic_ar": "نطاق تطبيق القانون على التحكيم المؤسسي",
+        "discussion_summary": "تعددت الآراء حول سريان القانون على المراكز المؤسسية القائمة.",
+        "key_points": ["ضرورة فترة انتقالية", "الحفاظ على المراكز القائمة"],
+        "positions": ["مع", "مع تحفظ", "ضد"],
+        "outcome": "اعتماد التوصية بأغلبية بسيطة",
+        "deliberated_by": "اللجنة",
+        "deliberated_at": "2026-04-15T10:00:00Z",
+        "status": "concluded"
+      }
+    ],
+    "Signature": [
+      {
+        "id": "tst_sig_001",
+        "organization_id": "tst_org_council_001",
+        "document_type": "MeetingMinutes",
+        "document_id": "tst_min_001",
+        "document_title": "محضر الاجتماع الرابع",
+        "committee_id": "tst_com_leg_001",
+        "signer_name": "د. نورة السليطي",
+        "signer_user_id": "tst_user_chair_001",
+        "signer_role": "chair",
+        "signature_method": "typed",
+        "signature_text": "د. نورة السليطي",
+        "intent": "approve",
+        "signed_at": "2026-04-17T09:00:00Z",
+        "status": "active"
+      },
+      {
+        "id": "tst_sig_002",
+        "organization_id": "tst_org_council_001",
+        "document_type": "Decision",
+        "document_id": "tst_dec_001",
+        "document_title": "توصية بشأن مشروع قانون التحكيم التجاري",
+        "committee_id": "tst_com_leg_001",
+        "signer_name": "أ. خالد المري",
+        "signer_user_id": "tst_user_sec_001",
+        "signer_role": "secretary",
+        "signature_method": "typed",
+        "signature_text": "أ. خالد المري",
+        "intent": "attest",
+        "signed_at": "2026-04-16T10:00:00Z",
+        "status": "active"
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "سجل نظام ذكاء اصطناعي، سجل نواتج مع تقييم بشري، حادثة، ومهمة استخراج."
+  },
+  "entities": {
+    "AISystem": [
+      {
+        "id": "tst_ais_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "system_name": "أمين — مساعد الأمانة",
+        "system_name_en": "AMEEN — Secretariat Assistant",
+        "purpose": "مساعدة الأمانة في تلخيص المستندات وصياغة مسودات المحاضر.",
+        "purpose_en": "Assist the secretariat in summarising documents and drafting minutes.",
+        "model_used": "automatic",
+        "risk_tier": "limited_risk",
+        "approved_use_cases": ["document_summary", "minutes_draft", "context_lookup"],
+        "data_sources": ["Meeting", "AgendaItem", "Document", "Decision"],
+        "human_oversight_required": true,
+        "impact_assessment": "{\"affected_parties\":\"أعضاء اللجنة\",\"risks\":\"تلخيص غير دقيق\",\"mitigation\":\"مراجعة بشرية إلزامية\"}",
+        "affected_parties": "أعضاء اللجنة والأمانة",
+        "identified_risks": "تلخيص ناقص أو صياغة غير دقيقة",
+        "mitigation_measures": "مراجعة بشرية، حدود إدخال، تسجيل كل مخرج",
+        "human_oversight_basis": "مراجعة أمين السر قبل أي اعتماد",
+        "standard_reference": "ISO/IEC 42001 §8.3 · EU AI Act Art. 50",
+        "status": "approved",
+        "deployed_at": "2026-02-01T00:00:00Z",
+        "approved_by_name": "د. نورة السليطي",
+        "approved_at": "2026-02-01T00:00:00Z",
+        "contract_version": "ai-system-registry-1.0.0",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "AIOutputLedger": [
+      {
+        "id": "tst_ail_001",
+        "organization_id": "tst_org_council_001",
+        "output_type": "minutes_draft",
+        "source_entity_type": "Meeting",
+        "source_entity_id": "tst_mtg_001",
+        "source_title": "الاجتماع الرابع",
+        "committee_id": "tst_com_leg_001",
+        "model_used": "automatic",
+        "prompt_summary": "تلخيص وقائع الاجتماع الرابع في مسودة محضر.",
+        "output_summary": "مسودة محضر تتضمن اعتماد المحضر السابق والتوصية بشأن مشروع القانون.",
+        "generated_at": "2026-04-15T12:00:00Z",
+        "generated_by_user_id": "tst_user_sec_001",
+        "generated_by_name": "أ. خالد المري",
+        "human_reviewed": true,
+        "reviewed_by_name": "د. نورة السليطي",
+        "reviewed_at": "2026-04-17T09:00:00Z",
+        "review_notes": "تم تعديل صياغة التوصية.",
+        "approved": true,
+        "confidence_score": 0.82,
+        "confidence_basis": "تغطية مصادر كاملة، غموض محدود",
+        "feedback_rating": "needs_correction",
+        "feedback_note": "الصياغة القانونية احتاجت تدقيقًا.",
+        "feedback_by_name": "د. نورة السليطي",
+        "feedback_at": "2026-04-17T09:30:00Z",
+        "status": "approved"
+      }
+    ],
+    "AIIncident": [
+      {
+        "id": "tst_aiinc_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "output_ledger_id": "tst_ail_001",
+        "output_type": "minutes_draft",
+        "incident_type": "correction",
+        "severity": "low",
+        "standard_reference": "NIST AI RMF — MEASURE",
+        "title": "تصحيح صياغة في مسودة محضر",
+        "description": "احتوت المسودة على صياغة توصية غير مطابقة للنص المعتمد، وتم تصحيحها قبل الاعتماد.",
+        "affected_entity_type": "MeetingMinutes",
+        "affected_entity_id": "tst_min_001",
+        "root_cause_category": "prompt",
+        "detected_by_name": "د. نورة السليطي",
+        "detected_at": "2026-04-17T08:00:00Z",
+        "status": "closed",
+        "remediation_action": "تحديث تعليمات التلخيص وإضافة تحقق بشري إلزامي",
+        "mitigated_at": "2026-04-17T10:00:00Z",
+        "closed_at": "2026-04-18T09:00:00Z",
+        "resolution_note": "لم يُعتمد أي نص غير مصحح.",
+        "contract_version": "ai-accountability-1.0.0",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "AIExtractionJob": [
+      {
+        "id": "tst_aix_001",
+        "organization_id": "tst_org_council_001",
+        "instrument_id": "tst_inst_001",
+        "job_type": "field_extraction",
+        "job_status": "completed",
+        "model_used": "automatic",
+        "prompt_summary": "استخراج رقم القرار وتاريخه وجهة الإصدار.",
+        "started_at": "2026-01-16T09:00:00Z",
+        "completed_at": "2026-01-16T09:00:12Z",
+        "duration_ms": 12000,
+        "field_count": 6,
+        "confirmed_count": 6,
+        "average_confidence": 0.91,
+        "triggered_by_name": "أ. خالد المري"
+      }
+    ]
+  }
+}

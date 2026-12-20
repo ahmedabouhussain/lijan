@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "نموذج تشغيل تشريعي، ملف تشريعي كامل بمرحلة الدراسة، وجلسة استماع."
+  },
+  "entities": {
+    "LegislativeProfile": [
+      {
+        "id": "tst_lprof_001",
+        "organization_id": "tst_org_council_001",
+        "profile_key": "legislative_council",
+        "profile_name_ar": "نموذج تشغيل المجلس التشريعي",
+        "profile_name_en": "Legislative Council Operating Profile",
+        "enabled": true,
+        "enabled_at": "2026-01-25T09:00:00Z",
+        "enabled_by_name": "مالك تجريبي",
+        "legislative_body_type": "advisory_council",
+        "standing_committees_enabled": true,
+        "temporary_committees_enabled": true,
+        "subcommittees_enabled": true,
+        "hearing_sessions_enabled": true,
+        "bill_referrals_enabled": true,
+        "default_legal_deadline_days": 45,
+        "delivery_channels": ["messaging_system", "manual_governed_handoff"],
+        "integration_posture": "manual_governed_handoff",
+        "vocabulary_active": true,
+        "contract_version": "legislative-profile-1.0.0",
+        "policy_version": "1.0",
+        "recorded_by_name": "مالك تجريبي",
+        "recorded_at": "2026-01-25T09:00:00Z",
+        "status": "active",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "LegislativeFile": [
+      {
+        "id": "tst_lf_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "profile_id": "tst_lprof_001",
+        "reference_number": "LF-2026-0007",
+        "referring_body": "الأمانة العامة للمجلس",
+        "referring_body_en": "Council General Secretariat",
+        "referral_received_at": "2026-03-01T08:00:00Z",
+        "referral_document_id": "tst_doc_001",
+        "subject_title_ar": "مشروع قانون التحكيم التجاري",
+        "subject_title_en": "Draft law on commercial arbitration",
+        "subject_classification": "proposed_law",
+        "subject_summary": "مشروع قانون ينظم التحكيم التجاري ويحدد نطاق تطبيقه.",
+        "completeness_verified": true,
+        "completeness_checked_at": "2026-03-02T09:00:00Z",
+        "completeness_checked_by_name": "أ. خالد المري",
+        "completeness_gaps": [],
+        "legal_deadline": "2026-04-15",
+        "operational_deadline": "2026-04-10",
+        "assigned_at": "2026-03-02T10:00:00Z",
+        "assigned_by_name": "رئيس المجلس",
+        "current_owner_name": "د. نورة السليطي",
+        "current_owner_role": "chair",
+        "stage": "study_underway",
+        "stage_history": [
+          "referral_received|2026-03-01|أ. خالد المري|استلام الإحالة",
+          "completeness_check|2026-03-02|أ. خالد المري|اكتمال الملف",
+          "assigned_to_committee|2026-03-02|رئيس المجلس|إحالة للجنة",
+          "study_underway|2026-03-05|د. نورة السليطي|بدء الدراسة"
+        ],
+        "related_meeting_ids": ["tst_mtg_001"],
+        "related_agenda_item_ids": ["tst_agi_002"],
+        "hearing_session_ids": ["tst_hearing_001"],
+        "requested_documents": [
+          "req-1|وزارة التجارة|2026-03-10|true"
+        ],
+        "comparison_table": [
+          {
+            "article_no": "7",
+            "referred_text": "يطبق القانون على التحكيم المؤسسي.",
+            "proposed_text": "يطبق القانون على التحكيم المؤسسي مع فترة انتقالية سنة.",
+            "committee_note": "حماية المراكز القائمة.",
+            "final_wording": "يطبق القانون على التحكيم المؤسسي بعد سنة من نفاذه."
+          }
+        ],
+        "report_document_id": "tst_doc_002",
+        "report_conclusions": "المشروع متوازن ويحتاج فترة انتقالية.",
+        "report_recommendations": "الموافقة مع إضافة فترة انتقالية سنة واحدة.",
+        "report_stage": "draft",
+        "delivery_channel": "manual_governed_handoff",
+        "delivery_status": "not_delivered",
+        "integrity_preserved": true,
+        "contract_version": "legislative-file-1.0.0",
+        "correlation_id": "tst-corr-lf-001",
+        "status": "in_progress",
+        "data_origin": "synthetic_presentational",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "HearingSession": [
+      {
+        "id": "tst_hearing_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "legislative_file_id": "tst_lf_001",
+        "meeting_id": "tst_mtg_001",
+        "title_ar": "جلسة استماع مع وزارة التجارة",
+        "title_en": "Hearing with the Ministry of Commerce",
+        "summoned_party_name": "ممثل وزارة التجارة",
+        "summoned_organization": "وزارة التجارة (تجريبية)",
+        "summoned_role": "ممثل الجهة",
+        "approved_questions": [
+          "ما أثر القانون على المراكز القائمة؟",
+          "هل توجد دراسات أثر اقتصادي؟"
+        ],
+        "testimony_summary": "أفاد الممثل بوجود مراكز قائمة تحتاج فترة انتقالية.",
+        "attendance": ["tst_seat_001|tst_user_chair_001|chair|true"],
+        "confidentiality": "internal",
+        "committee_findings": "الحاجة إلى فترة انتقالية سنة واحدة.",
+        "findings_for_report": ["فترة انتقالية سنة", "مراجعة دورية بعد سنتين"],
+        "held_at": "2026-03-20T09:00:00Z",
+        "recorded_by_name": "أ. خالد المري",
+        "status": "held",
+        "contract_version": "hearing-session-1.0.0",
+        "correlation_id": "tst-corr-hearing-001",
+        "data_origin": "synthetic_presentational",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ]
+  }
+}

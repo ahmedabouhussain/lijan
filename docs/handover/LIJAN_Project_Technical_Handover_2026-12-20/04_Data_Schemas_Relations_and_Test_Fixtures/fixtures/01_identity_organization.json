@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "generated": "2026-12-20",
+    "note": "بيانات تركيبية بالكامل. لا تحتوي أي بيانات شخصية حقيقية ولا سجلات إنتاج."
+  },
+  "entities": {
+    "Organization": [
+      {
+        "id": "tst_org_council_001",
+        "name_ar": "المجلس الاستشاري التجريبي",
+        "name_en": "Test Advisory Council",
+        "type": "council",
+        "directory_key": "tst_advisory_council",
+        "slug": "tst-advisory-council",
+        "public_id": "TSTAC2026",
+        "owner_user_id": "tst_user_owner_001",
+        "owner_name": "مالك تجريبي",
+        "owner_email": "owner@example.test",
+        "status": "sandbox_active",
+        "classification_policy": "internal",
+        "branding_primary_color": "#8A1538",
+        "description": "جهة تجريبية لاختبار مسارات الحوكمة كاملة.",
+        "description_en": "Synthetic entity for exercising every governance path.",
+        "country": "QA",
+        "timezone": "Asia/Qatar",
+        "default_locale": "ar",
+        "retention_policy_years": 10,
+        "contact_email": "info@example.test",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "OrganizationDirectory": [
+      {
+        "id": "tst_dir_001",
+        "directory_key": "tst_advisory_council",
+        "canonical_name_ar": "المجلس الاستشاري التجريبي",
+        "canonical_name_en": "Test Advisory Council",
+        "organization_type": "council",
+        "official_domain": "example.test",
+        "country_code": "QA",
+        "registry_source": "manual_entry",
+        "aliases_ar": ["المجلس التجريبي"],
+        "aliases_en": ["Test Council"],
+        "verification_status": "verified",
+        "canonical_organization_id": "tst_org_council_001"
+      }
+    ],
+    "OrganizationPortal": [
+      {
+        "id": "tst_portal_001",
+        "organization_id": "tst_org_council_001",
+        "slug": "tst-advisory-council",
+        "public_id": "TSTAC2026",
+        "status": "sandbox_active",
+        "sandbox_badge": true,
+        "public_page_enabled": true
+      }
+    ],
+    "OrganizationMembership": [
+      {
+        "id": "tst_omem_001",
+        "organization_id": "tst_org_council_001",
+        "user_id": "tst_user_owner_001",
+        "user_email": "owner@example.test",
+        "user_name": "مالك تجريبي",
+        "role": "owner",
+        "status": "active",
+        "joined_at": "2026-01-05T08:00:00Z",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      },
+      {
+        "id": "tst_omem_002",
+        "organization_id": "tst_org_council_001",
+        "user_id": "tst_user_admin_001",
+        "user_email": "admin@example.test",
+        "user_name": "مدير نظام تجريبي",
+        "role": "admin",
+        "status": "active",
+        "joined_at": "2026-01-06T08:00:00Z",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      },
+      {
+        "id": "tst_omem_003",
+        "organization_id": "tst_org_council_001",
+        "user_id": "tst_user_auditor_001",
+        "user_email": "auditor@example.test",
+        "user_name": "مراجع تجريبي",
+        "role": "auditor",
+        "status": "active",
+        "joined_at": "2026-01-07T08:00:00Z",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "OrganizationAccessRequest": [
+      {
+        "id": "tst_oar_001",
+        "organization_id": "tst_org_council_001",
+        "directory_key": "tst_advisory_council",
+        "requester_user_id": "tst_user_requester_001",
+        "requester_email": "requester@example.test",
+        "requester_name": "طالب انضمام تجريبي",
+        "requested_role": "member",
+        "job_title": "باحث",
+        "department": "الأمانة العامة",
+        "justification": "طلب تجريبي لاختبار مسار الموافقة.",
+        "official_domain_match": true,
+        "verification_method": "email_domain",
+        "status": "pending_review",
+        "expires_at": "2027-01-20T00:00:00Z"
+      }
+    ],
+    "OrganizationAsset": [
+      {
+        "id": "tst_asset_001",
+        "organization_id": "tst_org_council_001",
+        "organization_slug": "tst-advisory-council",
+        "asset_type": "logo",
+        "variant": "primary",
+        "stored_path": "test-fixtures/assets/logo-primary.png",
+        "filename": "logo-primary.png",
+        "mime_type": "image/png",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "usage_note": "شعار تجريبي",
+        "verification_status": "approved",
+        "approved_by": "مالك تجريبي",
+        "approved_at": "2026-01-10T09:00:00Z",
+        "version": 1,
+        "is_active": true
+      }
+    ],
+    "GovernanceConfig": [
+      {
+        "id": "tst_gcfg_001",
+        "config_key": "role_matrix",
+        "payload": {
+          "chair": ["approve", "issue", "close"],
+          "secretary": ["draft", "prepare", "route"],
+          "member": ["vote", "view"],
+          "observer": ["view"]
+        }
+      },
+      {
+        "id": "tst_gcfg_002",
+        "config_key": "classification",
+        "payload": {
+          "levels": ["public", "internal", "confidential", "restricted", "highly_restricted"]
+        }
+      },
+      {
+        "id": "tst_gcfg_003",
+        "config_key": "committee_types",
+        "payload": {
+          "enabled": ["permanent_committee", "temporary_committee", "national_committee"]
+        }
+      }
+    ],
+    "FeatureFlag": [
+      {
+        "id": "tst_flag_001",
+        "key": "legislative_file_journey",
+        "organization_id": "tst_org_council_001",
+        "enabled": true,
+        "description": "تفعيل ملف التشريع للجهة التجريبية"
+      },
+      {
+        "id": "tst_flag_002",
+        "key": "ameen_assistant",
+        "organization_id": "tst_org_council_001",
+        "enabled": true,
+        "description": "تفعيل المساعد أمين"
+      }
+    ],
+    "BreakGlassAccess": [
+      {
+        "id": "tst_bg_001",
+        "organization_id": "tst_org_council_001",
+        "organization_name": "المجلس الاستشاري التجريبي",
+        "initiated_by_user_id": "tst_user_admin_001",
+        "initiated_by_name": "مدير نظام تجريبي",
+        "initiated_by_email": "admin@example.test",
+        "reason": "استعادة وصول طارئ تجريبي",
+        "access_scope": "read_only",
+        "started_at": "2026-03-02T10:00:00Z",
+        "expires_at": "2026-03-02T12:00:00Z",
+        "organization_notified": true,
+        "status": "expired"
+      }
+    ]
+  }
+}

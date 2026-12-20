@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "مسار الاستكشاف المحكوم (شخصية وجلسة عرض)، ومخرجات التصدير المؤسسي والمنتجات."
+  },
+  "entities": {
+    "DemoPersonaProfile": [
+      {
+        "id": "tst_persona_001",
+        "persona_key": "tst_secretary",
+        "full_name": "أ. خالد المري",
+        "full_name_en": "Khaled Al Marri",
+        "job_title": "أمين سر لجنة",
+        "job_title_en": "Committee Secretary",
+        "bio": "شخصية عرض تركيبية لأمانة اللجان.",
+        "governance_role": "secretary",
+        "institution_name_ar": "المجلس الاستشاري التجريبي",
+        "institution_name_en": "Test Advisory Council",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "ShowcaseSession": [
+      {
+        "id": "tst_show_001",
+        "token": "tst-showcase-token-0001",
+        "status": "active",
+        "persona_key": "tst_secretary",
+        "persona_id": "tst_persona_001",
+        "dataset": "lijan-test-fixtures-2026-12-20",
+        "data_class": "synthetic_presentational",
+        "allowed_committee_ids": ["tst_com_leg_001"],
+        "allowed_committee_public_ids": ["TSTLEG"],
+        "issued_to_email": "visitor@example.test",
+        "issued_at": "2026-12-01T09:00:00Z",
+        "expires_at": "2026-12-31T09:00:00Z",
+        "write_scope": "none",
+        "entry_point": "/explore/tst-secretary",
+        "correlation_id": "tst-corr-show-001"
+      }
+    ],
+    "ProductInstance": [
+      {
+        "id": "tst_prod_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "product_type": "meeting_minutes",
+        "title": "محضر الاجتماع الرابع",
+        "title_ar": "محضر الاجتماع الرابع",
+        "source_entity_type": "MeetingMinutes",
+        "source_entity_id": "tst_min_001",
+        "source_title": "MIN-2026-004",
+        "export_format": "pdf",
+        "file_url": "test-fixtures/products/tst_prod_001.pdf",
+        "file_type": "application/pdf",
+        "file_size_bytes": 320000,
+        "document_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "file_version": 1,
+        "file_classification": "internal",
+        "export_template": "institutional-minutes-v1",
+        "verification_code": "TST-VERIFY-0001",
+        "classification": "internal",
+        "status": "published",
+        "generated_by_name": "أ. خالد المري",
+        "generated_at": "2026-04-18T09:00:00Z",
+        "approved_by_name": "د. نورة السليطي",
+        "approved_at": "2026-04-18T10:00:00Z",
+        "ai_model_used": "automatic",
+        "ai_confidence": 0.82,
+        "human_edited": true,
+        "correlation_id": "tst-corr-prod-001"
+      }
+    ],
+    "InstitutionalExportArtifact": [
+      {
+        "id": "tst_exp_001",
+        "committee_id": "tst_com_leg_001",
+        "organization_id": "tst_org_council_001",
+        "requester_id": "tst_user_sec_001",
+        "product_type": "committee_report",
+        "language": "ar",
+        "format": "pdf",
+        "filename": "tst-committee-report-2026-12-20.pdf",
+        "mime_type": "application/pdf",
+        "file_uri": "private://test-fixtures/exports/tst_exp_001.pdf",
+        "size": 410000,
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "generator_version": "institutional-export-1.0.0",
+        "source_record_ids": ["tst_dec_001", "tst_min_001", "tst_lf_001"],
+        "generated_at": "2026-12-20T08:00:00Z",
+        "classification": "internal",
+        "inspection_status": "pending"
+      }
+    ],
+    "Initiative": [
+      {
+        "id": "tst_init_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "workstream_ar": "فريق مراجعة المواد المالية",
+        "title": "Establish a standing arbitration centre",
+        "title_ar": "إنشاء مركز تحكيم دائم",
+        "objective_ar": "تأسيس مركز تحكيم مؤسسي",
+        "status": "under_review",
+        "proposed_owner": "الأمانة العامة",
+        "owner_verification_status": "needs_confirmation",
+        "required_evidence_ar": "دراسة جدوى",
+        "requested_decision_ar": "الموافقة على دراسة الجدوى",
+        "source_reference": "ملف التشريع LF-2026-0007",
+        "source_as_of": "2026-06-01",
+        "freshness_status": "fresh",
+        "sequence": 1,
+        "is_demo_data": true,
+        "demo_scenario_id": "lijan-test-fixtures-2026-12-20"
+      }
+    ]
+  }
+}

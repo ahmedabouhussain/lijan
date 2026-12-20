@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "جدول احتفاظ، التزامات تغيير مؤسسي مع حجز قانوني، وسيناريو سياسة."
+  },
+  "entities": {
+    "RetentionRule": [
+      {
+        "id": "tst_ret_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "record_class": "minutes",
+        "basis": "permanent",
+        "disposal_authority": "الأمانة العامة",
+        "disposal_route": "institutional_review_only",
+        "instrument_basis": "لائحة الأرشيف — المادة 5",
+        "policy_version": "1.0",
+        "contract_version": "retention-1.0.0",
+        "recorded_by_name": "أ. خالد المري",
+        "recorded_at": "2026-01-20T09:00:00Z",
+        "status": "active",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      },
+      {
+        "id": "tst_ret_002",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "record_class": "action_evidence",
+        "basis": "years",
+        "retention_years": 7,
+        "disposal_authority": "الأمانة العامة",
+        "disposal_route": "institutional_review_only",
+        "instrument_basis": "لائحة الأرشيف — المادة 7",
+        "policy_version": "1.0",
+        "contract_version": "retention-1.0.0",
+        "recorded_by_name": "أ. خالد المري",
+        "recorded_at": "2026-01-20T09:00:00Z",
+        "status": "active",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "ChangeDisposition": [
+      {
+        "id": "tst_chg_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "change_kind": "reconstitute",
+        "change_reference": "ق/12/2026 (تعديل)",
+        "obligation_type": "open_action",
+        "source_entity_type": "Action",
+        "source_entity_id": "tst_act_002",
+        "title": "تعميم مسودة التقرير على الأعضاء",
+        "due_date": "2026-06-01",
+        "source_status": "evidence_pending",
+        "proposed_disposition": "transfer_to_successor",
+        "disposition": "transfer_to_successor",
+        "legal_hold": false,
+        "decided_by_name": "د. نورة السليطي",
+        "decided_capacity": "رئيس اللجنة",
+        "decided_at": "2026-05-30T09:00:00Z",
+        "status": "decided",
+        "contract_version": "institutional-change-1.0.0",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      },
+      {
+        "id": "tst_chg_002",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "change_kind": "reconstitute",
+        "change_reference": "ق/12/2026 (تعديل)",
+        "obligation_type": "document",
+        "source_entity_type": "Document",
+        "source_entity_id": "tst_doc_001",
+        "title": "مشروع قانون التحكيم التجاري",
+        "source_status": "in_review",
+        "proposed_disposition": "retain",
+        "disposition": "retain",
+        "legal_hold": true,
+        "legal_hold_reason": "مراجعة قانونية جارية",
+        "legal_hold_authority_name": "المستشار القانوني",
+        "legal_hold_at": "2026-05-30T10:00:00Z",
+        "decided_by_name": "د. نورة السليطي",
+        "decided_at": "2026-05-30T10:30:00Z",
+        "status": "decided",
+        "contract_version": "institutional-change-1.0.0",
+        "is_demo_data": true,
+        "demo_dataset": "lijan-test-fixtures-2026-12-20"
+      }
+    ],
+    "PolicyScenario": [
+      {
+        "id": "tst_scn_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "decision_id": "tst_dec_001",
+        "title": "أثر فترة انتقالية سنة واحدة",
+        "title_ar": "أثر فترة انتقالية سنة واحدة",
+        "description": "تقدير أثر تطبيق القانون على المراكز القائمة.",
+        "scenario_type": "preferred",
+        "projected_impact": "انخفاض المخاطر التشغيلية",
+        "projected_cost": "منخفض",
+        "projected_timeline": "12 شهرًا",
+        "risk_level": "low",
+        "risk_assessment": "مخاطر محدودة على المراكز القائمة",
+        "stakeholders_affected": "المراكز المؤسسية للتحكيم",
+        "ai_generated": true,
+        "status": "selected"
+      }
+    ]
+  }
+}

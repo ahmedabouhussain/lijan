@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "dataset": "lijan-test-fixtures-2026-12-20",
+    "kind": "synthetic",
+    "status": "TEST — NOT PRODUCTION",
+    "note": "وثيقتان بإصدارين، تعليقات مرتبطة بإصدار، وطلب مراجعة."
+  },
+  "entities": {
+    "Document": [
+      {
+        "id": "tst_doc_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "agenda_item_id": "tst_agi_002",
+        "title": "Draft law on commercial arbitration",
+        "title_ar": "مشروع قانون التحكيم التجاري",
+        "title_en": "Draft law on commercial arbitration",
+        "document_type": "proposal",
+        "classification": "internal",
+        "current_version_id": "tst_docv_002",
+        "current_version_number": 2,
+        "owner_name": "أ. خالد المري",
+        "description": "النص المحال من الجهة المختصة",
+        "tags": ["تشريع", "تحكيم"],
+        "status": "in_review"
+      },
+      {
+        "id": "tst_doc_002",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "decision_id": "tst_dec_001",
+        "title": "Committee report on the draft law",
+        "title_ar": "تقرير اللجنة بشأن مشروع القانون",
+        "document_type": "report",
+        "classification": "internal",
+        "current_version_id": "tst_docv_003",
+        "current_version_number": 1,
+        "owner_name": "د. نورة السليطي",
+        "description": "مسودة تقرير اللجنة",
+        "status": "draft"
+      }
+    ],
+    "DocumentVersion": [
+      {
+        "id": "tst_docv_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_001",
+        "version_number": 1,
+        "file_url": "test-fixtures/documents/tst_doc_001_v1.pdf",
+        "file_name": "draft-law-v1.pdf",
+        "file_size_bytes": 240000,
+        "content_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+        "change_summary": "النص كما ورد",
+        "uploaded_by_name": "أ. خالد المري",
+        "uploaded_at": "2026-03-20T09:00:00Z",
+        "is_frozen": true,
+        "frozen_at": "2026-03-21T09:00:00Z",
+        "status": "superseded"
+      },
+      {
+        "id": "tst_docv_002",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_001",
+        "version_number": 2,
+        "file_url": "test-fixtures/documents/tst_doc_001_v2.pdf",
+        "file_name": "draft-law-v2.pdf",
+        "file_size_bytes": 255000,
+        "content_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+        "change_summary": "إضافة ملاحظات اللجنة",
+        "change_summary_ar": "إضافة ملاحظات اللجنة",
+        "uploaded_by_name": "أ. خالد المري",
+        "uploaded_at": "2026-04-05T09:00:00Z",
+        "is_frozen": false,
+        "status": "current"
+      },
+      {
+        "id": "tst_docv_003",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_002",
+        "version_number": 1,
+        "file_url": "test-fixtures/documents/tst_doc_002_v1.pdf",
+        "file_name": "committee-report-v1.pdf",
+        "file_size_bytes": 180000,
+        "content_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+        "change_summary": "المسودة الأولى",
+        "uploaded_by_name": "أ. خالد المري",
+        "uploaded_at": "2026-05-20T09:00:00Z",
+        "status": "current"
+      }
+    ],
+    "Annotation": [
+      {
+        "id": "tst_ann_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_001",
+        "document_version_id": "tst_docv_002",
+        "version_number": 2,
+        "author_user_id": "tst_user_chair_001",
+        "author_name": "د. نورة السليطي",
+        "author_role": "chair",
+        "is_private": false,
+        "anchor_text": "المادة 7",
+        "anchor_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+        "body": "يلزم توضيح أثر المادة على المراكز القائمة.",
+        "page_number": 4,
+        "reanchor_state": "original",
+        "contract_version": "annotation-continuity-1.0.0",
+        "created_at": "2026-04-06T09:00:00Z",
+        "status": "active"
+      },
+      {
+        "id": "tst_ann_002",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_002",
+        "document_version_id": "tst_docv_003",
+        "version_number": 1,
+        "author_user_id": "tst_user_sec_001",
+        "author_name": "أ. خالد المري",
+        "author_role": "secretary",
+        "is_private": true,
+        "anchor_text": "التوصية",
+        "body": "تحتاج صياغة التوصية إلى تدقيق لغوي.",
+        "page_number": 2,
+        "reanchor_state": "unverified",
+        "contract_version": "annotation-continuity-1.0.0",
+        "created_at": "2026-05-22T09:00:00Z",
+        "status": "resolved",
+        "resolved_at": "2026-05-25T09:00:00Z"
+      }
+    ],
+    "ReviewRequest": [
+      {
+        "id": "tst_rev_001",
+        "organization_id": "tst_org_council_001",
+        "committee_id": "tst_com_leg_001",
+        "document_id": "tst_doc_002",
+        "document_version_id": "tst_docv_003",
+        "requested_by_name": "أ. خالد المري",
+        "reviewer_name": "د. نورة السليطي",
+        "reviewer_role": "chair",
+        "review_type": "legal",
+        "instructions": "مراجعة الصياغة القانونية للتوصية",
+        "due_date": "2026-06-05",
+        "requested_at": "2026-05-26T09:00:00Z",
+        "status": "in_review"
+      }
+    ]
+  }
+}
