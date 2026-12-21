@@ -10,6 +10,29 @@ import {
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import AmeenEmblem from "./AmeenEmblem";
 import "./live.css";
+import { delivery, saveDelivery } from "@/lib/ameenDelivery";
+export function DeliveryPicker() {
+  const [value, set] = useState(delivery);
+  React.useEffect(() => {
+    const sync = () => set(delivery());
+    window.addEventListener("lj-delivery", sync);
+    return () => window.removeEventListener("lj-delivery", sync);
+  }, []);
+  return (
+    <label className="flex flex-wrap items-center gap-2 text-xs" dir="rtl">
+      أسلوب الحديث
+      <select
+        className="rounded-lg border border-border bg-background px-2 py-1.5 text-foreground text-sm"
+        value={value}
+        onChange={(e) => saveDelivery(e.target.value)}
+      >
+        <option value="formal">فصحى ميسّرة</option>
+        <option value="gulf">خليجي هادئ</option>
+        <option value="egypt">مصري طبيعي</option>
+      </select>
+    </label>
+  );
+}
 export function Seal({ power = 0, mode = "astro", small = false }) {
   const { lang } = useAmeen();
   return (
@@ -191,6 +214,7 @@ export default function LiveBar({ live, start, ready, readAloud }) {
       ) : (
         <>
           <div className="lj-controls">
+            {lang === "ar" && <DeliveryPicker />}
             <button onClick={start} disabled={!ready} className="lj-go">
               <AudioLines />
               {t("بدء محادثة صوتية", "Start live call")}

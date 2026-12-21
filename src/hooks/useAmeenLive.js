@@ -7,6 +7,7 @@ import {
 } from "react";
 import { base44 } from "@/api/base44Client";
 
+import { delivery } from "@/lib/ameenDelivery";
 const call = async (payload) =>
   (await base44.functions.invoke("AmeenLive", payload)).data;
 const endLease = (id) => {
@@ -218,6 +219,7 @@ export default function useAmeenLive(key, payload) {
         ...payload,
         op: "start",
         consent: true,
+        delivery: delivery(),
         sdp: pc.localDescription.sdp,
       });
       if (!valid()) {
@@ -282,5 +284,12 @@ export default function useAmeenLive(key, payload) {
       if (current.current === s) set((v) => ({ ...v, blocked: true }));
     }
   };
-  return { ...state, on: state.phase !== "idle", start, stop, mute, toggleOutput: output };
+  return {
+    ...state,
+    on: state.phase !== "idle",
+    start,
+    stop,
+    mute,
+    toggleOutput: output,
+  };
 }

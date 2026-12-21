@@ -10,7 +10,7 @@ import {
   ListChecks,
   CalendarDays,
 } from "lucide-react";
-import { Seal } from "./LiveBar";
+import { Seal, DeliveryPicker } from "./LiveBar";
 import { Button } from "@/components/ui/button";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -251,6 +251,7 @@ export default function AmeenWelcome({
           )}
 
           <div className="flex flex-wrap items-center gap-2">
+            {lang === "ar" && <DeliveryPicker />}
             <Button onClick={talk} className="gap-2">
               <Mic className="w-4 h-4" />
               {t("تحدّث مع أمين", "Talk to Ameen")}
