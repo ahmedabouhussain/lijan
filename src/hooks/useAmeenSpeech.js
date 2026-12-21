@@ -34,7 +34,7 @@ export function toSpokenText(markdown, lang = "ar") {
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[*_~`>#]+/g, " ")
     .replace(/^\s*[-•]\s+/gm, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[ \t]+/g, " ")
     .trim();
 
   return spokenForm(text, lang);

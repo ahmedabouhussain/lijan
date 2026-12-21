@@ -477,9 +477,9 @@ export default async function (req: Request) {
     }
   } catch (e) {
     const code = e?.code || e?.response?.data?.code || e?.message;
+    if (code === "private_only") return refuse("private_only", 403);
     return refuse(
       [
-        "private_only",
         "rate_limited",
         "insufficient_credits",
         "model_disabled_by_workspace",

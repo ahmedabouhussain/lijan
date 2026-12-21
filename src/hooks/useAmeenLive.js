@@ -255,6 +255,7 @@ export default function useAmeenLive(key, payload) {
     } catch (e) {
       fail(
         e?.response?.data?.code ||
+          e?.data?.code ||
           {
             NotAllowedError: "permission",
             NotReadableError: "device",
