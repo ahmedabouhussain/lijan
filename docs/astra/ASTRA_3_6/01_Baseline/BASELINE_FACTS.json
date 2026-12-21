@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-21",
+  "method": "measured from the delivered tree with a file walk and a parse of src/App.jsx; no figure copied from a report",
+  "counts": {
+    "entities": 107,
+    "backend_functions": 216,
+    "self_test_functions": 36,
+    "shared_modules": 82,
+    "agents": 2,
+    "workflows": 3,
+    "email_templates": 1,
+    "pages": 86,
+    "components": 224,
+    "routes_declared": 103,
+    "routes_with_path": 100,
+    "routes_lazy": 56,
+    "source_lines": 112709,
+    "source_lines_frontend": 49329,
+    "source_lines_backend": 63380,
+    "files_delivered": 873,
+    "bytes_delivered": 7918285
+  },
+  "reconciliation_with_mandate": {
+    "mandate_reported": {
+      "page_files": 86,
+      "entity_files": 107,
+      "function_files": 216,
+      "shared_files": 82,
+      "agent_files": 2,
+      "workflows": 3
+    },
+    "result": "exact match on every reported figure",
+    "note": "The mandate's 924 ZIP entries include directories; the delivered tree holds 873 files. A page count is not a route count: 103 routes resolve onto 86 page files plus shared hubs."
+  },
+  "integrity": {
+    "per_directory": {
+      "src": "730654b5c6908dc5b09d053b3a81a536769992acd69811a667233ba9b0ecdfe9",
+      "base44": "4aa5c27d6b02d3f835048d64f9611f5f1ec9645ffc21b3db786eeff65d4e4f7f",
+      "public": "6f7eb0f2bb334d91e6acec782f8dc3ac761ebed779bca32d9eacc9e37e409fce",
+      "docs": "15e3ab74ba6f2e78403c004cb9c9301ccd6ac776e45d4dcc1f4812f50bb74dbd",
+      "scripts": "b125ffe0b165b73aa7fc6eb898a4f881d5f60de58a29aab4d78ccea7f0b6b76a",
+      "root_files": "a9a1b08ae36f848e170e5c302fe578fe222d3af00cf3336f7f8a6ffbd75bc258"
+    },
+    "repo_sha256_at_measurement": "f67ffb575c66828ecbba7b4001e65777b1dcc53000b35acec95cc230ee35beae",
+    "method": "SHA-256 per file, lines 'hash  relative-path' sorted, then one final SHA-256. Any single-byte change alters every enclosing digest.",
+    "full_manifest": "07_Manifest/FILE_MANIFEST.sha256"
+  },
+  "publication_state": {
+    "as_of": "2026-12-20",
+    "source": "platform state read in the previous session",
+    "live_url": "https://lijan.base44.app",
+    "last_published": "2026-10-21T10:43",
+    "unpublished_changes": true,
+    "visibility": "public_without_login",
+    "mfa_required": false,
+    "note": "Must be re-read at the start of every session; the platform exposes no textual diff between published and editor snapshots, so the difference is known to exist but its content is not retrievable here."
+  },
+  "not_available_here": [
+    "production record exports and attachment bytes",
+    "platform-managed service configuration and secrets (none set)",
+    "historical publication snapshots",
+    "rendered-interface and physical-device evidence",
+    "licensed legal corpus files",
+    "native Windows build artifacts"
+  ]
+}

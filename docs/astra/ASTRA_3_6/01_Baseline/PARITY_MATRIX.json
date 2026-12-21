@@ -1,0 +1,941 @@
+{
+ "generated_at": "2026-12-21",
+ "source": "src/App.jsx (parsed, not hand-written)",
+ "mandate_ref": "ASTRA 3.6 §2.2 / BASE-04",
+ "summary": {
+  "routes_with_path": 85,
+  "redirects": 16,
+  "layout_routes": 2,
+  "total": 103,
+  "unresolved_source": 5
+ },
+ "rows": [
+  {
+   "path": "/",
+   "element": "EntryPortal",
+   "source_file": "src/pages/EntryPortal",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/explore",
+   "element": "ExploreGateway",
+   "source_file": "src/pages/ExploreGateway",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/explore/:personaSlug",
+   "element": "ExploreSession",
+   "source_file": "src/pages/ExploreSession",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/create-portal",
+   "element": "CreatePortal",
+   "source_file": "src/pages/CreatePortal",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/governance-policies",
+   "element": "GovernancePolicies",
+   "source_file": "src/pages/GovernancePolicies",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/sovereign-standards",
+   "element": "SovereignStandards",
+   "source_file": "src/pages/SovereignStandards",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/committees-registry",
+   "element": "PublicCommittees",
+   "source_file": "src/pages/PublicCommittees",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/ai-register",
+   "element": "PublicAIRegister",
+   "source_file": "src/pages/PublicAIRegister",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/platform-specification",
+   "element": "PlatformSpecification",
+   "source_file": "src/pages/PlatformSpecification",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/verify/:type/:id",
+   "element": "VerifyRecord",
+   "source_file": "src/pages/VerifyRecord",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/guest/:token",
+   "element": "GuestItemView",
+   "source_file": "src/pages/GuestItemView",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/extract/:token",
+   "element": "ActionExtractView",
+   "source_file": "src/pages/ActionExtractView",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/oauth-consent",
+   "element": "OAuthConsent",
+   "source_file": "src/pages/OAuthConsent",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/login",
+   "element": "Login",
+   "source_file": "src/pages/Login",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/register",
+   "element": "Register",
+   "source_file": "src/pages/Register",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/forgot-password",
+   "element": "ForgotPassword",
+   "source_file": "src/pages/ForgotPassword",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/reset-password",
+   "element": "ResetPassword",
+   "source_file": "src/pages/ResetPassword",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/institutions/new",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/create-portal",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/dr-hamad-experience/*",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/explore/dr-hamad",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "(layout)",
+   "element": "ProtectedRoute",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/login",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "(layout)",
+   "element": "OrgLayout",
+   "source_file": "src/components/raqeem/OrgLayout",
+   "kind": "layout",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef",
+   "element": "OrgPortal",
+   "source_file": "src/pages/OrgPortal",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/committees",
+   "element": "OrgCommittees",
+   "source_file": "src/pages/OrgCommittees",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/notifications",
+   "element": "OrgNotifications",
+   "source_file": "src/pages/OrgNotifications",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/admin",
+   "element": "OrgAdmin",
+   "source_file": "src/pages/OrgAdmin",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/create-committee",
+   "element": "CommitteeCreateV2",
+   "source_file": "src/pages/CommitteeCreateV2",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "(layout)",
+   "element": "CommitteeLayout",
+   "source_file": "src/components/raqeem/CommitteeLayout",
+   "kind": "layout",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef",
+   "element": "CommitteeHome",
+   "source_file": "src/pages/committee/CommitteeHome",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/members",
+   "element": "CommitteeMembers",
+   "source_file": "src/pages/committee/CommitteeMembers",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/formation",
+   "element": "CommitteeFormation",
+   "source_file": "src/pages/committee/CommitteeFormation",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/establishment",
+   "element": "CommitteeEstablishment",
+   "source_file": "src/pages/committee/CommitteeEstablishment",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/formation-history",
+   "element": "FormationHistory",
+   "source_file": "src/pages/committee/FormationHistory",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/amendments",
+   "element": "CommitteeAmendments",
+   "source_file": "src/pages/committee/CommitteeAmendments",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/roles",
+   "element": "CommitteeRoles",
+   "source_file": "src/pages/committee/CommitteeRoles",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/delegations",
+   "element": "CommitteeDelegations",
+   "source_file": "src/pages/committee/CommitteeDelegations",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/alternates",
+   "element": "CommitteeAlternates",
+   "source_file": "src/pages/committee/CommitteeAlternates",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/recusals",
+   "element": "CommitteeRecusals",
+   "source_file": "src/pages/committee/CommitteeRecusals",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/meetings",
+   "element": "MeetingsHub",
+   "source_file": "src/pages/committee/hubs/MeetingsHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/people",
+   "element": "PeopleFormationHub",
+   "source_file": "src/pages/committee/hubs/PeopleFormationHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/records",
+   "element": "RecordsHub",
+   "source_file": "src/pages/committee/hubs/RecordsHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/execution",
+   "element": "ExecutionHub",
+   "source_file": "src/pages/committee/hubs/ExecutionHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/intelligence",
+   "element": "IntelligenceHub",
+   "source_file": "src/pages/committee/hubs/IntelligenceHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/governance",
+   "element": "GovernanceHub",
+   "source_file": "src/pages/committee/hubs/GovernanceHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/workstreams",
+   "element": "CommitteeWorkstreams",
+   "source_file": "src/pages/committee/CommitteeWorkstreams",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/workstreams/:workstreamId",
+   "element": "WorkstreamDetail",
+   "source_file": "src/pages/committee/WorkstreamDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/work-groups",
+   "element": "CommitteeWorkstreams",
+   "source_file": "src/pages/committee/CommitteeWorkstreams",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/work-groups/:workstreamId",
+   "element": "WorkstreamDetail",
+   "source_file": "src/pages/committee/WorkstreamDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/meetings/:id",
+   "element": "MeetingDetail",
+   "source_file": "src/pages/MeetingDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/calendar",
+   "element": "CommitteeCalendar",
+   "source_file": "src/pages/committee/CommitteeCalendar",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/agenda",
+   "element": "CommitteeAgenda",
+   "source_file": "src/pages/committee/CommitteeAgenda",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/packs",
+   "element": "CommitteePacks",
+   "source_file": "src/pages/committee/CommitteePacks",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/attendance",
+   "element": "CommitteeAttendance",
+   "source_file": "src/pages/committee/CommitteeAttendance",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/documents",
+   "element": "CommitteeDocuments",
+   "source_file": "src/pages/committee/CommitteeDocuments",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/documents/:documentId",
+   "element": "DocumentDetail",
+   "source_file": "src/pages/committee/DocumentDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/minutes",
+   "element": "CommitteeMinutes",
+   "source_file": "src/pages/committee/CommitteeMinutes",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/voting",
+   "element": "CommitteeVoting",
+   "source_file": "src/pages/committee/CommitteeVoting",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/decisions",
+   "element": "CommitteeDecisions",
+   "source_file": "src/pages/committee/CommitteeDecisions",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/decisions/:id",
+   "element": "DecisionDetail",
+   "source_file": "src/pages/DecisionDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/legislative-file/:id",
+   "element": "LegislativeFileDetail",
+   "source_file": "src/pages/committee/LegislativeFileDetail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/signatures",
+   "element": "CommitteeSignatures",
+   "source_file": "src/pages/committee/CommitteeSignatures",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/actions",
+   "element": "CommitteeActions",
+   "source_file": "src/pages/committee/CommitteeActions",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/evidence",
+   "element": "CommitteeEvidence",
+   "source_file": "src/pages/committee/CommitteeEvidence",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/risks",
+   "element": "CommitteeRisks",
+   "source_file": "src/pages/committee/CommitteeRisks",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/dependencies",
+   "element": "CommitteeDependencies",
+   "source_file": "src/pages/committee/CommitteeDependencies",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/escalations",
+   "element": "CommitteeEscalations",
+   "source_file": "src/pages/committee/CommitteeEscalations",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/reports",
+   "element": "CommitteeReports",
+   "source_file": "src/pages/committee/CommitteeReports",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/memory",
+   "element": "CommitteeMemory",
+   "source_file": "src/pages/committee/CommitteeMemory",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/ai",
+   "element": "CommitteeAI",
+   "source_file": "src/pages/committee/CommitteeAI",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/audit",
+   "element": "CommitteeAudit",
+   "source_file": "src/pages/committee/CommitteeAudit",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/mandate",
+   "element": "CommitteeMandate",
+   "source_file": "src/pages/committee/CommitteeMandate",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/governance-rules",
+   "element": "CommitteeGovernanceRules",
+   "source_file": "src/pages/committee/CommitteeGovernanceRules",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/integrations",
+   "element": "CommitteeIntegrations",
+   "source_file": "src/pages/committee/CommitteeIntegrations",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/notifications",
+   "element": "CommitteeNotifications",
+   "source_file": "src/pages/committee/CommitteeNotifications",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/closure",
+   "element": "CommitteeClosure",
+   "source_file": "src/pages/committee/CommitteeClosure",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/settings",
+   "element": "CommitteeSettings",
+   "source_file": "src/pages/committee/CommitteeSettings",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/products",
+   "element": "ProductCatalog",
+   "source_file": "src/pages/committee/ProductCatalog",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/documentation",
+   "element": "DocumentationHub",
+   "source_file": "src/pages/committee/DocumentationHub",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/organization-assets",
+   "element": "OrganizationAssetsAdmin",
+   "source_file": "src/pages/OrganizationAssetsAdmin",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/activity-log",
+   "element": "ActivityLog",
+   "source_file": "src/pages/ActivityLog",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/audit-trail",
+   "element": "AuditTrail",
+   "source_file": "src/pages/AuditTrail",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/minutes-archive",
+   "element": "MinutesArchive",
+   "source_file": "src/pages/MinutesArchive",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/notification-preferences",
+   "element": "NotificationPreferences",
+   "source_file": "src/pages/NotificationPreferences",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/national-adoption-showcase",
+   "element": "NationalAdoptionShowcase",
+   "source_file": "src/pages/NationalAdoptionShowcase",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/meetings/:id",
+   "element": "LegacyRecordRedirect",
+   "source_file": null,
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/decisions/:id",
+   "element": "LegacyRecordRedirect",
+   "source_file": null,
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/profile",
+   "element": "Profile",
+   "source_file": "src/pages/Profile",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/founder-vault",
+   "element": "FounderVault",
+   "source_file": "src/pages/FounderVault",
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/dashboard",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/committees",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/decisions",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/minutes",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/execution",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/calendar",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/memory",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/ai-ledger",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/dependencies",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/scenarios",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/integrations",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/admin/*",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/committees/new",
+   "element": "Navigate",
+   "source_file": null,
+   "kind": "redirect",
+   "redirect_to": "/",
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/committees/:id",
+   "element": "LegacyCommitteeRedirect",
+   "source_file": null,
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "/o/:orgRef/c/:committeeRef/charter",
+   "element": "ParamRedirect",
+   "source_file": null,
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  },
+  {
+   "path": "*",
+   "element": "PageNotFound",
+   "source_file": null,
+   "kind": "page",
+   "redirect_to": null,
+   "status": "NOT RUN",
+   "evidence": "none — no rendered-interface test executed in this environment"
+  }
+ ]
+}

@@ -1,0 +1,741 @@
+{
+ "generated_at": "2026-12-21",
+ "total": 81,
+ "counts": {
+  "PASS-STATIC": 1,
+  "NOT RUN": 60,
+  "BLOCKED": 20
+ },
+ "rule": "No gate is PASS unless actually executed and evidenced. PASS-STATIC means a deterministic file-level check only.",
+ "gates": [
+  {
+   "id": "BASE-01",
+   "priority": "P0",
+   "capability": "Source inventory",
+   "status": "PASS-STATIC",
+   "test_ref": "ASTRA §16 BASE-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "BASE-02",
+   "priority": "P0",
+   "capability": "Published vs editor",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 BASE-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "BASE-03",
+   "priority": "P0",
+   "capability": "Eight outstanding defects",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 BASE-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "BASE-04",
+   "priority": "P0",
+   "capability": "Functional parity",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 BASE-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "BASE-05",
+   "priority": "P0",
+   "capability": "Managed provider replacement",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 BASE-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "NAT-01",
+   "priority": "P0",
+   "capability": "Windows clean install",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-01",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-02",
+   "priority": "P0",
+   "capability": "Android install",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-02",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-03",
+   "priority": "P0",
+   "capability": "iOS install",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-03",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-04",
+   "priority": "P0",
+   "capability": "Background lifecycle",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-04",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-05",
+   "priority": "P0",
+   "capability": "Shared-folder and broken-service recovery",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-05",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-06",
+   "priority": "P0",
+   "capability": "Local cache vs online authority",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-06",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-07",
+   "priority": "P0",
+   "capability": "Repeated workspace switching",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 NAT-07",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "NAT-08",
+   "priority": "P0",
+   "capability": "Conflicts and uncertain acknowledgement",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 NAT-08",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-01",
+   "priority": "P0",
+   "capability": "Every route and nested dialog",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-02",
+   "priority": "P0",
+   "capability": "Header collisions",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-03",
+   "priority": "P0",
+   "capability": "Live transition",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-04",
+   "priority": "P0",
+   "capability": "Glass navigation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-05",
+   "priority": "P0",
+   "capability": "Profile and cards",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-06",
+   "priority": "P0",
+   "capability": "Graph and gallery",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-06",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-07",
+   "priority": "P0",
+   "capability": "Arabic and English parity",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-07",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-08",
+   "priority": "P0",
+   "capability": "Accessibility",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-08",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "UX-09",
+   "priority": "P0",
+   "capability": "Performance",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 UX-09",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-01",
+   "priority": "P0",
+   "capability": "Signup and verification",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-02",
+   "priority": "P0",
+   "capability": "Login and recovery",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-03",
+   "priority": "P0",
+   "capability": "Membership gate",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-04",
+   "priority": "P0",
+   "capability": "MFA and step-up",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-05",
+   "priority": "P0",
+   "capability": "Identity linking",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ID-06",
+   "priority": "P0",
+   "capability": "External sign-in",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 ID-06",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "ID-07",
+   "priority": "P0",
+   "capability": "Tawtheeq readiness",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 ID-07",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "ID-08",
+   "priority": "P0",
+   "capability": "Public vs private",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ID-08",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ORG-01",
+   "priority": "P0",
+   "capability": "Directory default and categories",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ORG-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ORG-02",
+   "priority": "P0",
+   "capability": "Other organization",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ORG-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ORG-03",
+   "priority": "P0",
+   "capability": "Dynamic update on server",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ORG-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ORG-04",
+   "priority": "P0",
+   "capability": "Rename and duplicate",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ORG-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "ORG-05",
+   "priority": "P0",
+   "capability": "Multiple memberships",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 ORG-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-01",
+   "priority": "P0",
+   "capability": "Formation lifecycle",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-02",
+   "priority": "P0",
+   "capability": "Membership succession",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-03",
+   "priority": "P0",
+   "capability": "Meeting readiness and quorum",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-04",
+   "priority": "P0",
+   "capability": "Agenda and event",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-05",
+   "priority": "P0",
+   "capability": "Vote and ratify",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-06",
+   "priority": "P0",
+   "capability": "Minutes and approval",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-06",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-07",
+   "priority": "P0",
+   "capability": "Decision to execution",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-07",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-08",
+   "priority": "P0",
+   "capability": "Contextual and historical graph",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-08",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-09",
+   "priority": "P0",
+   "capability": "Scenario mode",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-09",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "GOV-10",
+   "priority": "P0",
+   "capability": "Audit and retention",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 GOV-10",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "INT-01",
+   "priority": "P0",
+   "capability": "Hybrid import",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 INT-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "INT-02",
+   "priority": "P0",
+   "capability": "Import failure and duplicates",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 INT-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "INT-03",
+   "priority": "P0",
+   "capability": "Calendar/notification integration",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 INT-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "AMN-01",
+   "priority": "P0",
+   "capability": "Grounded answer",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 AMN-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "AMN-02",
+   "priority": "P0",
+   "capability": "No source and context correction",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 AMN-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "AMN-03",
+   "priority": "P0",
+   "capability": "Bilingual real voice",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 AMN-03",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "AMN-04",
+   "priority": "P0",
+   "capability": "Natural pronunciation",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 AMN-04",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "AMN-05",
+   "priority": "P0",
+   "capability": "Interrupt and mute",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 AMN-05",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "AMN-06",
+   "priority": "P0",
+   "capability": "Authority and privacy",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 AMN-06",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "LAW-01",
+   "priority": "P0",
+   "capability": "Corpus coverage",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 LAW-01",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "LAW-02",
+   "priority": "P0",
+   "capability": "Policy activation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 LAW-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "RPT-01",
+   "priority": "P0",
+   "capability": "Executive reports",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 RPT-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "RPT-02",
+   "priority": "P0",
+   "capability": "Export restrictions",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 RPT-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "STAT-01",
+   "priority": "P0",
+   "capability": "Statistical definitions and dimensions",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 STAT-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "STAT-02",
+   "priority": "P0",
+   "capability": "Historical aggregation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 STAT-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "STAT-03",
+   "priority": "P0",
+   "capability": "National data request",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 STAT-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "STAT-04",
+   "priority": "P0",
+   "capability": "Disclosure review",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 STAT-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "STAT-05",
+   "priority": "P0",
+   "capability": "Export and Ameen aggregate",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 STAT-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "SEC-01",
+   "priority": "P0",
+   "capability": "Independent security review",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 SEC-01",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "OPS-01",
+   "priority": "P0",
+   "capability": "Backup, migration, restore",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 OPS-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "OPS-02",
+   "priority": "P0",
+   "capability": "License and dependency audit",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 OPS-02",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "OPS-03",
+   "priority": "P0",
+   "capability": "Artifact integrity",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 OPS-03",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "OPS-04",
+   "priority": "P0",
+   "capability": "Device/store/legal gate",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 OPS-04",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "BENCH-01",
+   "priority": "P0",
+   "capability": "Benchmark task quality",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 BENCH-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-01",
+   "priority": "P0",
+   "capability": "Product independence",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-01",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-02",
+   "priority": "P0",
+   "capability": "Offline first use",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 PLUS-02",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "PLUS-03",
+   "priority": "P0",
+   "capability": "Useful opening",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-03",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-04",
+   "priority": "P0",
+   "capability": "Identity",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-04",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-05",
+   "priority": "P0",
+   "capability": "Conflict and recusal",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-05",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-06",
+   "priority": "P0",
+   "capability": "Ameen completeness",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 PLUS-06",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "PLUS-07",
+   "priority": "P0",
+   "capability": "Bilingual creation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-07",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-08",
+   "priority": "P0",
+   "capability": "Reconciliation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-08",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-09",
+   "priority": "P0",
+   "capability": "Innovation",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-09",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-10",
+   "priority": "P0",
+   "capability": "First day",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 PLUS-10",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  },
+  {
+   "id": "PLUS-11",
+   "priority": "P0",
+   "capability": "Original product",
+   "status": "NOT RUN",
+   "test_ref": "ASTRA §16 PLUS-11",
+   "evidence": null,
+   "blocker": null
+  },
+  {
+   "id": "PLUS-12",
+   "priority": "P0",
+   "capability": "Delivery",
+   "status": "BLOCKED",
+   "test_ref": "ASTRA §16 PLUS-12",
+   "evidence": null,
+   "blocker": "No native/device/legal-corpus capability in this managed web environment"
+  }
+ ]
+}
