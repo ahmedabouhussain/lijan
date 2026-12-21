@@ -1,0 +1,102 @@
+{
+  "name": "AmeenMinutesDraft",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID"
+    },
+    "committee_id": {
+      "type": "string",
+      "title": "Committee ID"
+    },
+    "meeting_id": {
+      "type": "string",
+      "title": "Meeting ID (the meeting this draft narrates \u2014 one draft per meeting)"
+    },
+    "language": {
+      "type": "string",
+      "title": "Draft Language",
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "default": "ar"
+    },
+    "status": {
+      "type": "string",
+      "title": "Draft Status (a draft is never an approved minute)",
+      "enum": [
+        "draft",
+        "for_review"
+      ],
+      "default": "draft"
+    },
+    "sections": {
+      "type": "string",
+      "title": "Sections (canonical JSON: key \u00b7 body \u00b7 state \u00b7 refs)"
+    },
+    "revision": {
+      "type": "number",
+      "title": "Revision (incremented on every accepted save \u2014 the compare-and-set lock)",
+      "default": 0
+    },
+    "versions": {
+      "type": "string",
+      "title": "Draft Versions (canonical JSON of the last 20 saved revisions)"
+    },
+    "base_revision": {
+      "type": "number",
+      "title": "Base Revision (the revision the writer edited)"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    },
+    "updated_by_user_id": {
+      "type": "string",
+      "title": "Updated By (user id)"
+    },
+    "updated_by_name": {
+      "type": "string",
+      "title": "Updated By (display only)"
+    },
+    "contract_version": {
+      "type": "string",
+      "title": "Live Minutes Contract Version",
+      "default": "ameen-live-minutes-1.0.0"
+    }
+  },
+  "required": [
+    "organization_id",
+    "committee_id",
+    "meeting_id",
+    "sections",
+    "contract_version"
+  ],
+  "rls": {
+    "read": {
+      "data.organization_id": "{{user.data.active_org_id}}"
+    },
+    "create": {
+      "data.organization_id": "{{user.data.active_org_id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.organization_id": "{{user.data.active_org_id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

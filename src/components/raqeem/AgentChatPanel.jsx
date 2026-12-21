@@ -14,6 +14,7 @@ import {
   VolumeX,
   Mic,
   MicOff,
+  FileText,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import LiveBar, { Seal } from "@/components/ameen/LiveBar";
@@ -31,6 +32,7 @@ import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
 import { normalizeMessages } from "@/lib/ameenMessages";
 import AmeenLivingEmblem from "@/components/ameen/AmeenLivingEmblem";
+import LiveMinutesWorkspace from "@/components/ameen/LiveMinutesWorkspace";
 import { sourceBadge, setActiveSourceMode } from "@/lib/ameenResponseContract";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
@@ -137,6 +139,8 @@ export default function AgentChatPanel({
   // One expanded surface for the whole app: every entry point shares this state.
   const [open, setOpen] = useAmeenOpen();
   const [expanded, setExpanded] = useState(false);
+  // The live minutes paper opens beside the conversation for the committee being read.
+  const [minutesOpen, setMinutesOpen] = useState(false);
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -685,6 +689,16 @@ export default function AgentChatPanel({
               <VolumeX className="w-4 h-4" />
             )}
           </button>
+          {committee?.id && (
+            <button
+              onClick={() => setMinutesOpen(true)}
+              className="flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
+              aria-label={t("مسودة المحضر الحي", "Live minutes draft")}
+              title={t("مسودة المحضر الحي", "Live minutes draft")}
+            >
+              <FileText className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={() => setExpanded((v) => !v)}
             className="hidden sm:flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
@@ -1106,6 +1120,17 @@ export default function AgentChatPanel({
               </div>
             )}
           </>
+        )}
+
+        {/* The live minutes paper — a draft beside the conversation, never inside it. */}
+        {minutesOpen && committee?.id && (
+          <LiveMinutesWorkspace
+            committeeId={committee.id}
+            committeeName={committee.name_ar || committee.name || null}
+            isDemo={isDemo}
+            onClose={() => setMinutesOpen(false)}
+            onRead={speech.supported ? (text) => speech.speak(text, lang, chosen) : null}
+          />
         )}
       </SheetContent>
     </Sheet>
