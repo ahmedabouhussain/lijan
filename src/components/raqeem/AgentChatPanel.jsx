@@ -25,15 +25,12 @@ import { cn } from "@/lib/utils";
 import { AMEEN_AGENT_NAME } from "@/lib/ameenAgent";
 import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext.js";
 import { nameOf } from "@/lib/l10n";
-import {
-  stripAmeenDirective,
-  isAmeenReloadMessage,
-  detectLanguage,
-} from "@/lib/ameenLocale";
+import { stripAmeenDirective, detectLanguage } from "@/lib/ameenLocale";
 import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
 import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
+import { normalizeMessages } from "@/lib/ameenMessages";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -397,13 +394,9 @@ export default function AgentChatPanel({
 
   // History is evidence: never regenerate or replace previous-language replies.
   // The server adds the active locale contract only to the next consultation.
-  const displayMessages = useMemo(
-    () =>
-      messages
-        .filter((m) => !isAmeenReloadMessage(m.content))
-        .map((m) => ({ ...m, content: stripAmeenDirective(m.content) })),
-    [messages],
-  );
+  // ONE rendering layer: directives removed, engine turns dropped, empty items never presented,
+  // duplicates collapsed, every item carrying a stable id (never an array index).
+  const displayMessages = useMemo(() => normalizeMessages(messages), [messages]);
 
   // ── Voice: the newest reply is read once, in its own language. ──
   const lastReply = useMemo(() => {
@@ -856,9 +849,9 @@ export default function AgentChatPanel({
                       </div>
                     </div>
                   ) : (
-                    displayMessages.map((m, i) => (
+                    displayMessages.map((m) => (
                       <MessageBubble
-                        key={i}
+                        key={m.id}
                         message={m}
                         speaking={speech.speaking && m === lastReply}
                         onSpeak={

@@ -33,13 +33,25 @@ export default function MessageBubble({ message, onSpeak = null, speaking = fals
   const bubbleDir = replyIsArabic ? "rtl" : "ltr";
 
   if (isUser) {
+    const files = Array.isArray(message.attachments) ? message.attachments : [];
     return (
       <div className="flex justify-end">
         <div
           dir="auto"
           className="max-w-[80%] rounded-2xl rounded-tr-md px-3.5 py-2.5 bg-primary text-primary-foreground shadow-elevation-1"
         >
-          <p className="text-sm whitespace-pre-wrap leading-relaxed">{message.content}</p>
+          {message.content && (
+            <p className="text-sm whitespace-pre-wrap leading-relaxed">{message.content}</p>
+          )}
+          {files.length > 0 && (
+            <ul className="mt-1 space-y-0.5">
+              {files.map((f, i) => (
+                <li key={f?.id || f?.name || i} className="text-xs opacity-90 truncate">
+                  {f?.name || f?.filename || t("ملف مرفق", "Attached file")}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     );

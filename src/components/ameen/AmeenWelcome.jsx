@@ -11,6 +11,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { Seal, DeliveryPicker } from "./LiveBar";
+import AmeenCapabilities from "@/components/ameen/AmeenCapabilities";
 import { Button } from "@/components/ui/button";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -295,6 +296,11 @@ export default function AmeenWelcome({
               "Talk to Ameen starts a Base44 call using workspace credits and processes your audio and scoped brief. Type sensitive matters.",
             )}
           </p>
+
+          {/* What he can actually do — every card opens a surface that exists. */}
+          <div className="pt-1 border-t border-border/70">
+            <AmeenCapabilities baseHref={selected?.href} className="pt-3" />
+          </div>
         </div>
       </div>
 
