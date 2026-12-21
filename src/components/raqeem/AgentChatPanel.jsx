@@ -31,6 +31,7 @@ import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
 import { normalizeMessages } from "@/lib/ameenMessages";
 import AmeenLivingEmblem from "@/components/ameen/AmeenLivingEmblem";
+import { sourceBadge } from "@/lib/ameenResponseContract";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -736,10 +737,7 @@ export default function AgentChatPanel({
           </p>
           {isDemo && (
             <p className="text-[11px] text-accent leading-relaxed">
-              {t(
-                "نطاق العرض التجريبي — بيانات افتراضية غير حقيقية، والسجلات النظامية غير متاحة في هذا الوضع.",
-                "Exploration scope — fictional data only; governed records are not reachable in this mode.",
-              )}
+              {sourceBadge("explore", lang)}
             </p>
           )}
         </div>

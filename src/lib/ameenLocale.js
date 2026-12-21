@@ -73,16 +73,22 @@ const SOURCE_LABEL = {
   en: "Source: Synthetic showcase dataset — not operational data.",
 };
 
-/** How the source statement is demanded — addressed to the engine, in the reply language. */
-const SOURCE_RULE = {
-  ar: (label) => [
-    "إلزامي وبلا استثناء: اجعل أول سطر في أي رد يحتوي بيانات هو النص التالي حرفياً:",
-    label,
-  ],
-  en: (label) => [
-    "REQUIRED first line, written verbatim, whenever the reply contains any data:",
-    label,
-  ],
+/**
+ * How the source is stated — addressed to the engine, in the reply language.
+ *
+ * A source is EVIDENCE INSIDE THE SENTENCE, never an automatic disclosure line typed at the top
+ * of a reply: the interface renders the source badge itself from trusted metadata, so the
+ * narrative stays an executive answer instead of an engineering notice.
+ */
+const SOURCE_GUIDANCE = {
+  ar: [
+    "اذكر مصدر كل ادعاء مؤسسي داخل الجملة نفسها بصيغة طبيعية (اللجنة، الاجتماع، البند، أو فترة السجل)، ولا تكتب سطر إفصاح آلي في أول الرد.",
+    "لا تذكر أسماء البيئات أو الأدوات أو الحقول، ولا تصف البيانات بأنها «تجريبية» أو «ساند بوكس» داخل نص الرد؛ الواجهة تعرض إفصاح المصدر بنفسها.",
+  ].join(" "),
+  en: [
+    "State the source of every institutional claim inside the sentence, naturally (committee, meeting, item, or the record period). Never open a reply with an automatic disclosure line.",
+    "Never name environments, tools or fields, and never call the data synthetic or sandbox inside the reply body; the interface renders the source disclosure itself.",
+  ].join(" "),
 };
 
 /** Shown only if a reply could not be produced in the required language after a retry. */
@@ -129,7 +135,7 @@ export function ameenDirective(lang, { reload = false, text = "", scope = null }
     ...(scopeLine ? [scopeLine] : []),
     ...(reload ? [`${RELOAD_MARKER} — the previous reply used the wrong language.`] : []),
     c.contract,
-    ...(c.locale === "ar" ? SOURCE_RULE.ar : SOURCE_RULE.en)(c.source_label),
+    c.locale === "ar" ? SOURCE_GUIDANCE.ar : SOURCE_GUIDANCE.en,
     LOCALE_BLOCK_CLOSE,
   ].join("\n");
 }

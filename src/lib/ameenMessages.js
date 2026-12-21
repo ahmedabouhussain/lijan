@@ -14,6 +14,7 @@
 //  - the stored records themselves are untouched — this is presentation only.
 
 import { isAmeenReloadMessage, stripAmeenDirective } from "@/lib/ameenLocale";
+import { stripAutoDisclosure } from "@/lib/ameenResponseContract";
 
 const ACTIVE_TOOL_STATUSES = ["pending", "running", "in_progress"];
 
@@ -25,7 +26,7 @@ function activeToolsOf(message) {
 /** Is there anything here a reader could actually see? */
 export function hasVisibleContent(message) {
   if (!message) return false;
-  const text = stripAmeenDirective(String(message.content ?? "")).trim();
+  const text = stripAutoDisclosure(stripAmeenDirective(String(message.content ?? ""))).trim();
   const attachments = Array.isArray(message.attachments) ? message.attachments : [];
   return Boolean(text) || attachments.length > 0 || activeToolsOf(message).length > 0;
 }
@@ -43,7 +44,9 @@ export function normalizeMessages(messages) {
     const original = String(raw.content ?? "");
     if (isAmeenReloadMessage(original)) continue;
 
-    const content = stripAmeenDirective(original).trim();
+    // A legacy turn may still open with the old verbatim disclosure line: the interface shows
+    // the source badge itself, so that line is removed from presentation, never from storage.
+    const content = stripAutoDisclosure(stripAmeenDirective(original)).trim();
     const attachments = Array.isArray(raw.attachments) ? raw.attachments : [];
     const toolCalls = Array.isArray(raw.tool_calls) ? raw.tool_calls : [];
 
