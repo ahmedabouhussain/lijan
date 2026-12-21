@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Send, Loader2, Maximize2, Minimize2, ShieldCheck, Lock, ShieldAlert, RefreshCw } from "lucide-react";
+import { Send, Loader2, Maximize2, Minimize2, ShieldCheck, Lock, ShieldAlert, RefreshCw, Volume2, VolumeX } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AmeenEmblem from "@/components/ameen/AmeenEmblem";
 import MessageBubble from "./copilot/MessageBubble";
@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { AMEEN_AGENT_NAME } from "@/lib/ameenAgent";
 import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext";
 import { nameOf } from "@/lib/l10n";
-import { stripAmeenDirective, isAmeenReloadMessage } from "@/lib/ameenLocale";
+import { stripAmeenDirective, isAmeenReloadMessage, detectLanguage } from "@/lib/ameenLocale";
+import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -103,6 +104,13 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   const [scopeNotice, setScopeNotice] = useState(null);
   const scrollRef = useRef(null);
   const prevScopeRef = useRef(scopeKey);
+
+  // ── Voice: «أمين» reads his own replies, in the language he wrote them in. ──
+  const speech = useAmeenSpeech();
+  const [voiceOn, setVoiceOn] = useState(() => {
+    try { return localStorage.getItem("lijan_ameen_voice") !== "off"; } catch { return true; }
+  });
+  const spokenRef = useRef("");
 
   const name = ameenName(lang);
   const contextLabel = t(context.label.ar, context.label.en);
@@ -205,6 +213,50 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     .filter((m) => !isAmeenReloadMessage(m.content))
     .map((m) => ({ ...m, content: stripAmeenDirective(m.content) })), [messages]);
 
+  // ── Voice: the newest reply is read once, in its own language. ──
+  const lastReply = useMemo(() => {
+    for (let i = displayMessages.length - 1; i >= 0; i -= 1) {
+      if (displayMessages[i].role !== "user") return displayMessages[i];
+    }
+    return null;
+  }, [displayMessages]);
+  const lastReplyText = lastReply?.content || "";
+
+  // Opening a thread never replays its history aloud: the reader's last reply is seeded as
+  // already-spoken, so only what arrives from now on is read.
+  const seededRef = useRef(false);
+  const loadedOnceRef = useRef(false);
+  useEffect(() => {
+    if (open && !loading) loadedOnceRef.current = true;
+  }, [open, loading]);
+  useEffect(() => {
+    if (!open) {
+      seededRef.current = false;
+      loadedOnceRef.current = false;
+      return;
+    }
+    if (seededRef.current || !loadedOnceRef.current) return;
+    spokenRef.current = lastReplyText;
+    seededRef.current = true;
+  }, [open, loading, lastReplyText]);
+
+  useEffect(() => {
+    if (!voiceOn || !open || !lastReplyText) return;
+    if (spokenRef.current === lastReplyText) return;
+    spokenRef.current = lastReplyText;
+    speech.speak(lastReplyText, detectLanguage(lastReplyText) || lang);
+  }, [voiceOn, open, lastReplyText, lang, speech]);
+
+  // Closing the panel or leaving the scope stops the voice: he never speaks into a context
+  // the reader has already left. The ref keeps the cleanup off the speech object's identity —
+  // otherwise toggling `speaking` would re-run the cleanup and cancel the reply it just began.
+  const speechRef = useRef(speech);
+  speechRef.current = speech;
+  useEffect(() => {
+    if (!open) speechRef.current.stop();
+  }, [open]);
+  useEffect(() => () => speechRef.current.stop(), [scopeKey]);
+
   const send = async (text) => {
     const content = (text ?? input).trim();
     if (!content || !conversation || verifyFailed || conversation.metadata?.scope !== scopeKey || sendLock.current) return;
@@ -285,6 +337,21 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
               {t(identity.title.ar, identity.title.en)}
             </p>
           </div>
+          <button
+            onClick={() => setVoiceOn((v) => {
+              const next = !v;
+              try { localStorage.setItem("lijan_ameen_voice", next ? "on" : "off"); } catch { /* storage blocked */ }
+              if (!next) speech.stop();
+              return next;
+            })}
+            disabled={!speech.supported}
+            aria-pressed={voiceOn}
+            aria-label={voiceOn ? t("إيقاف صوت أمين", "Turn AMEEN's voice off") : t("تشغيل صوت أمين", "Turn AMEEN's voice on")}
+            title={voiceOn ? t("إيقاف صوت أمين", "Turn AMEEN's voice off") : t("تشغيل صوت أمين", "Turn AMEEN's voice on")}
+            className="flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors disabled:opacity-40"
+          >
+            {voiceOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
           <button
             onClick={() => setExpanded((v) => !v)}
             className="hidden sm:flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
@@ -414,7 +481,16 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
                   </div>
                 </div>
               ) : (
-                displayMessages.map((m, i) => <MessageBubble key={i} message={m} />)
+                displayMessages.map((m, i) => (
+                  <MessageBubble
+                    key={i}
+                    message={m}
+                    speaking={speech.speaking && m === lastReply}
+                    onSpeak={speech.supported
+                      ? (text) => (speech.speaking ? speech.stop() : speech.speak(text, detectLanguage(text) || lang))
+                      : null}
+                  />
+                ))
               )}
             </>
           )}

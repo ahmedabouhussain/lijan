@@ -1,7 +1,7 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Loader2 } from "lucide-react";
+import { Loader2, Volume2, Square } from "lucide-react";
 import AmeenEmblem from "@/components/ameen/AmeenEmblem";
 import { useLanguage } from "@/lib/LanguageContext";
 import { hasArabicScript } from "@/lib/l10n";
@@ -21,7 +21,7 @@ const mdComponents = {
   td: ({ children }) => <td className="px-3 py-2 align-top leading-relaxed">{children}</td>,
 };
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, onSpeak = null, speaking = false }) {
   const { t } = useLanguage();
   const isUser = message.role === "user";
   const activeTools = (message.tool_calls || []).filter((tc) => ACTIVE_STATUSES.includes(tc.status));
@@ -56,6 +56,19 @@ export default function MessageBubble({ message }) {
         dir={bubbleDir}
         className="max-w-[85%] rounded-2xl rounded-tl-md px-3.5 py-2.5 bg-card border border-border shadow-elevation-1 text-start"
       >
+        {onSpeak && message.content && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => onSpeak(message.content)}
+              aria-label={speaking ? t("إيقاف النطق", "Stop reading") : t("اسمع الرد", "Read this aloud")}
+              title={speaking ? t("إيقاف النطق", "Stop reading") : t("اسمع الرد", "Read this aloud")}
+              className="p-1 -mt-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              {speaking ? <Square className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        )}
         {message.content && (
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
