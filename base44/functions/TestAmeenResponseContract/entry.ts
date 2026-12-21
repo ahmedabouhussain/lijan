@@ -11,6 +11,11 @@ import {
   validateReply,
   normalizeDigits,
   institutionalAsOf,
+  PERFORMANCE_CONTRACT_VERSION,
+  PERFORMANCE_MARKS,
+  DECLARED_BUDGET_MS,
+  evaluatePerformance,
+  percentile,
 } from '../../shared/ameenResponseContract.ts';
 import { buildAmeenLanguageContract, resolveReplyLanguage } from '../../shared/ameenLanguageContract.ts';
 
@@ -295,6 +300,70 @@ check('C4', 'أوضاع المصدر الثلاثة', 'The three source modes', 
     && resolveSourceMode({ demo: true }) === 'explore'
     && resolveSourceMode({}) === 'operational',
   detail: 'exploration, operational and unverified are decided by evidence, and a failed retrieval degrades to unverified',
+}));
+
+// ── Performance constraints: declared, measured, or honestly unmeasured ──
+check('P1', 'حد المقاطعة معلن', 'The interruption budget is declared', 'policy', () => {
+  const report = evaluatePerformance([
+    { mark: 'speech_stop_after_interrupt', samples_ms: [120, 180, 260, 290] },
+  ]);
+  const mark = report.marks.find((m) => m.mark === 'speech_stop_after_interrupt')!;
+  return {
+    pass: DECLARED_BUDGET_MS.speech_stop_after_interrupt === 300
+      && mark.budget_ms === 300
+      && mark.status === 'within'
+      && report.status === 'measured',
+    detail: '300 ms is the one limit the institution declared; a run inside it passes',
+  };
+});
+
+check('P2', 'تجاوز الحد يُعلن', 'An exceeded budget is reported', 'policy', () => {
+  const report = evaluatePerformance([
+    { mark: 'speech_stop_after_interrupt', samples_ms: [200, 400, 500] },
+  ]);
+  return {
+    pass: report.exceeded.includes('speech_stop_after_interrupt')
+      && report.marks.find((m) => m.mark === 'speech_stop_after_interrupt')!.p95_ms === 500,
+    detail: 'a p95 above the declared 300 ms is named, not smoothed away',
+  };
+});
+
+check('P3', 'غير المقاس لا يُعد ناجحًا', 'Unmeasured is never a pass', 'policy', () => {
+  const report = evaluatePerformance(null);
+  return {
+    pass: report.status === 'unmeasured'
+      && report.marks.length === PERFORMANCE_MARKS.length
+      && report.marks.every((m) => m.status === 'unmeasured')
+      && report.marks.find((m) => m.mark === 'first_visible')!.budget_ms === null
+      && PERFORMANCE_CONTRACT_VERSION === 'ameen-performance-1.0.0',
+    detail: 'no invented target for the marks nobody measured; they stay unmeasured until a run reports them',
+  };
+});
+
+check('P4', 'الأساس يُسجَّل من التشغيل', 'A baseline comes from a measured run', 'policy', () => {
+  const first = evaluatePerformance([{ mark: 'first_visible', samples_ms: [800, 900, 1000] }]);
+  const second = evaluatePerformance(
+    [{ mark: 'first_visible', samples_ms: [900, 1000, 1050] }],
+    { first_visible: 1000 },
+  );
+  const regression = evaluatePerformance(
+    [{ mark: 'first_visible', samples_ms: [1200, 1300, 1400] }],
+    { first_visible: 1000 },
+  );
+  return {
+    pass: first.marks.find((m) => m.mark === 'first_visible')!.status === 'baseline_recorded'
+      && second.marks.find((m) => m.mark === 'first_visible')!.status === 'within'
+      && regression.marks.find((m) => m.mark === 'first_visible')!.status === 'exceeded',
+    detail: 'the first measured run sets the constraint, and a later run beyond 10% of it fails',
+  };
+});
+
+check('P5', 'حساب المئين', 'Percentile arithmetic', 'policy', () => ({
+  pass: percentile([10, 20, 30, 40], 95) === 40
+    && percentile([10, 20, 30, 40], 50) === 20
+    && percentile([], 95) === null
+    && percentile([5], 95) === 5,
+  detail: 'nearest-rank p95 over the samples actually collected',
 }));
 
 check('C5', 'الإفصاح في اللغة الصحيحة', 'Disclosure in the reply language', 'channel', () => ({

@@ -103,6 +103,27 @@ export function hasForbiddenNarrative(text) {
   return FORBIDDEN_IN_NARRATIVE.some((phrase) => value.includes(phrase.toLowerCase()));
 }
 
+// ── Performance ──────────────────────────────────────────────────────────────────────────
+// One declared limit (interruption within 300 ms). Every other mark is a constraint only once a
+// measured run reports it; an unmeasured mark is shown as unmeasured, never as passing.
+export const PERFORMANCE_CONTRACT_VERSION = "ameen-performance-1.0.0";
+
+export const PERFORMANCE_MARKS = [
+  "first_visible",
+  "first_reliable_content",
+  "speech_start",
+  "speech_stop_after_interrupt",
+];
+
+export const DECLARED_BUDGET_MS = { speech_stop_after_interrupt: 300 };
+
+export const PERFORMANCE_MARK_LABELS = {
+  first_visible: { ar: "أول حالة مرئية", en: "First visible state" },
+  first_reliable_content: { ar: "أول محتوى موثوق", en: "First reliable content" },
+  speech_start: { ar: "بدء الصوت", en: "Speech start" },
+  speech_stop_after_interrupt: { ar: "قطع الصوت بعد المقاطعة", en: "Speech stop after interruption" },
+};
+
 /**
  * Older turns were made to open with a verbatim technical disclosure line. It is removed here,
  * once, at the presentation layer — the record itself keeps the original text.

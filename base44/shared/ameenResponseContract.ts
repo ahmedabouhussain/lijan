@@ -262,6 +262,108 @@ export function buildAmeenResponsePolicy(
   return lines.join('\n');
 }
 
+// ── Performance ──────────────────────────────────────────────────────────────────────────
+// A budget is a DECLARED number only when the institution itself declared it. The single declared
+// limit is the interruption: speech must stop within 300 ms. Every other mark becomes a constraint
+// only from a MEASURED run — an invented target is not a constraint, and an unmeasured mark is
+// reported as unmeasured, never as passing.
+
+export const PERFORMANCE_CONTRACT_VERSION = 'ameen-performance-1.0.0';
+
+export const PERFORMANCE_MARKS = [
+  'first_visible',
+  'first_reliable_content',
+  'speech_start',
+  'speech_stop_after_interrupt',
+] as const;
+
+export type PerformanceMark = (typeof PERFORMANCE_MARKS)[number];
+
+export const PERFORMANCE_MARK_LABELS: Record<PerformanceMark, { ar: string; en: string }> = {
+  first_visible: { ar: 'أول حالة مرئية', en: 'First visible state' },
+  first_reliable_content: { ar: 'أول محتوى موثوق', en: 'First reliable content' },
+  speech_start: { ar: 'بدء الصوت', en: 'Speech start' },
+  speech_stop_after_interrupt: { ar: 'قطع الصوت بعد المقاطعة', en: 'Speech stop after interruption' },
+};
+
+/** Declared by the mandate, not derived from a run. */
+export const DECLARED_BUDGET_MS: Partial<Record<PerformanceMark, number>> = {
+  speech_stop_after_interrupt: 300,
+};
+
+/** A measured p95 may not regress beyond this share of the recorded baseline. */
+export const PERFORMANCE_REGRESSION_TOLERANCE = 0.1;
+
+/** Nearest-rank percentile over the samples actually collected. */
+export function percentile(samples: number[], p: number): number | null {
+  const values = (Array.isArray(samples) ? samples : [])
+    .map((v) => Number(v))
+    .filter((v) => Number.isFinite(v) && v >= 0)
+    .sort((a, b) => a - b);
+  if (values.length === 0) return null;
+  const rank = Math.ceil((Math.min(Math.max(p, 0), 100) / 100) * values.length) - 1;
+  return values[Math.max(0, Math.min(values.length - 1, rank))];
+}
+
+export type PerformanceVerdict = {
+  mark: PerformanceMark;
+  samples: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  budget_ms: number | null;
+  baseline_ms: number | null;
+  status: 'unmeasured' | 'within' | 'exceeded' | 'baseline_recorded';
+};
+
+export type PerformanceReport = {
+  contract_version: string;
+  status: 'unmeasured' | 'measured';
+  marks: PerformanceVerdict[];
+  exceeded: PerformanceMark[];
+};
+
+/**
+ * Turn a run into constraints. `baselines` carries the p95 a previous measured run recorded;
+ * without one a measured mark is stored as the baseline, never compared to a number nobody chose.
+ */
+export function evaluatePerformance(
+  run: Array<{ mark: string; samples_ms: number[] }> | null,
+  baselines: Partial<Record<PerformanceMark, number>> = {},
+): PerformanceReport {
+  const marks = PERFORMANCE_MARKS.map((mark) => {
+    const entry = (Array.isArray(run) ? run : []).find((r) => r?.mark === mark);
+    const samples = Array.isArray(entry?.samples_ms) ? entry!.samples_ms : [];
+    const p50 = percentile(samples, 50);
+    const p95 = percentile(samples, 95);
+    const declared = DECLARED_BUDGET_MS[mark] ?? null;
+    const baseline = baselines?.[mark] ?? null;
+
+    let status: PerformanceVerdict['status'] = 'unmeasured';
+    if (p95 !== null) {
+      if (declared !== null) status = p95 <= declared ? 'within' : 'exceeded';
+      else if (baseline !== null) status = p95 <= baseline * (1 + PERFORMANCE_REGRESSION_TOLERANCE) ? 'within' : 'exceeded';
+      else status = 'baseline_recorded';
+    }
+
+    return {
+      mark,
+      samples: samples.length,
+      p50_ms: p50,
+      p95_ms: p95,
+      budget_ms: declared,
+      baseline_ms: baseline,
+      status,
+    };
+  });
+
+  return {
+    contract_version: PERFORMANCE_CONTRACT_VERSION,
+    status: marks.some((m) => m.status !== 'unmeasured') ? 'measured' : 'unmeasured',
+    marks,
+    exceeded: marks.filter((m) => m.status === 'exceeded').map((m) => m.mark),
+  };
+}
+
 /** The instant every period is measured to, in the institution's own timezone. */
 export function institutionalAsOf(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
