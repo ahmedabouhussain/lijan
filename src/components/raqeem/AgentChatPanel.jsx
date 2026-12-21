@@ -1,16 +1,35 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Send, Loader2, Maximize2, Minimize2, ShieldCheck, Lock, ShieldAlert, RefreshCw, Volume2, VolumeX, Mic, MicOff } from "lucide-react";
+import {
+  Send,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  ShieldCheck,
+  Lock,
+  ShieldAlert,
+  RefreshCw,
+  Volume2,
+  VolumeX,
+  Mic,
+  MicOff,
+} from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import LiveBar, { Seal } from "@/components/ameen/LiveBar";
+import useAmeenLive from "@/hooks/useAmeenLive";
 import AmeenEmblem from "@/components/ameen/AmeenEmblem";
 import MessageBubble from "./copilot/MessageBubble";
 import { cn } from "@/lib/utils";
 import { AMEEN_AGENT_NAME } from "@/lib/ameenAgent";
 import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext";
 import { nameOf } from "@/lib/l10n";
-import { stripAmeenDirective, isAmeenReloadMessage, detectLanguage } from "@/lib/ameenLocale";
+import {
+  stripAmeenDirective,
+  isAmeenReloadMessage,
+  detectLanguage,
+} from "@/lib/ameenLocale";
 import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
 import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
@@ -38,38 +57,51 @@ function refusalMessage(code, t) {
     case "unknown_persona":
       return t(
         "انتهت جلسة الاستكشاف أو أُبطلت — أعد الدخول إلى العرض التجريبي.",
-        "The exploration session has ended or was revoked — re-enter the exploration experience."
+        "The exploration session has ended or was revoked — re-enter the exploration experience.",
       );
     case "not_found":
       return t(
         "فتُح سياق جديد: هذه المحادثة مرتبطة بسياق لم تعد فيه.",
-        "A new context is being opened: this conversation belongs to a context you are no longer in."
+        "A new context is being opened: this conversation belongs to a context you are no longer in.",
       );
     case "conversation_not_available":
       return t(
         "لم تعد هذه المحادثة متاحة — يُفتح سياق جديد وتبقى رسالتك في الحقل.",
-        "This conversation is no longer available — a new one is opening, and your message is kept in the box."
+        "This conversation is no longer available — a new one is opening, and your message is kept in the box.",
       );
     case "engine_unavailable":
       return t(
         "تعذّر الوصول إلى محرك «أمين» الآن. أعد المحاولة بعد قليل.",
-        "The AMEEN engine could not be reached. Please try again shortly."
+        "The AMEEN engine could not be reached. Please try again shortly.",
       );
     case "not_a_member":
     case "no_seat":
     case "showcase_scope":
-      return t("لا تملك عضوية فعّالة في هذا النطاق.", "You hold no active membership in this scope.");
+      return t(
+        "لا تملك عضوية فعّالة في هذا النطاق.",
+        "You hold no active membership in this scope.",
+      );
     default:
-      return t("تعذّر إرسال الطلب إلى أمين.", "The request to AMEEN could not be sent.");
+      return t(
+        "تعذّر إرسال الطلب إلى أمين.",
+        "The request to AMEEN could not be sent.",
+      );
   }
 }
 
-export default function AgentChatPanel({ variant = "inline", buttonClassName, collapsed = false, host = false }) {
+export default function AgentChatPanel({
+  variant = "inline",
+  buttonClassName,
+  collapsed = false,
+  host = false,
+}) {
   const {
     identity,
     context,
     contextKey,
     roleProfile,
+    role,
+    verifying,
     organization,
     committee,
     scopeKey,
@@ -86,13 +118,14 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     isDemo,
     isActive,
     pendingPrompt,
+    askAmeen,
     consumeAmeenPrompt,
     t,
   } = useAmeen();
 
   // One identity, two data scopes: the exploration experience reads sandbox data only.
   const agentName = isDemo ? AMEEN_SANDBOX_AGENT_NAME : AMEEN_AGENT_NAME;
-  const { showcaseToken } = useEffectiveActor();
+  const { showcaseToken, isAuthenticated } = useEffectiveActor();
   const sendLock = useRef(false);
   const [sendError, setSendError] = useState(null);
 
@@ -111,9 +144,100 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   // ── Voice: «أمين» reads his own replies, in the language he wrote them in. ──
   const speech = useAmeenSpeech();
   const [voiceOn, setVoiceOn] = useState(() => {
-    try { return localStorage.getItem("lijan_ameen_voice") !== "off"; } catch { return true; }
+    try {
+      return localStorage.getItem("lijan_ameen_voice") !== "off";
+    } catch {
+      return true;
+    }
   });
   const spokenRef = useRef("");
+  const location = useLocation();
+  const ready =
+    host &&
+    open &&
+    isActive &&
+    !accessDenied &&
+    !verifyFailed &&
+    (!route.orgRef ||
+      (verified &&
+        !verifying &&
+        !!organization?.id &&
+        (!route.committeeRef || !!committee?.id)));
+  const live = useAmeenLive(
+    JSON.stringify([scopeKey, lang, ready, location.pathname, showcaseToken]),
+    {
+      lang,
+      role,
+      organization_id: organization?.id || null,
+      committee_id: committee?.id || null,
+      entity_id: route.entityId,
+      context: contextKey,
+      demo: isDemo,
+      showcase_token: isDemo ? showcaseToken : null,
+    },
+  );
+  const [chosen, choose] = useState(() => {
+    try {
+      return localStorage.getItem("lj.ar.voice") || "";
+    } catch {
+      return "";
+    }
+  });
+  const voiceKey = lang === "ar" ? chosen : "";
+  const session = useRef(scopeKey);
+  session.current = scopeKey;
+  const [wantVoice, setWantVoice] = useState(false);
+  const voiceInput = useAmeenVoiceInput({
+    lang,
+    onFinal: (text) => {
+      if (ready && !live.on) send(text);
+    },
+  });
+  const startLive = () => {
+    if (!ready || live.on) return;
+    voiceInput.stop();
+    speech.stop();
+    live.start();
+  };
+  const visibleRef = useRef(false);
+  visibleRef.current = ready && !live.on;
+  React.useLayoutEffect(() => {
+    voiceInput.stop();
+    speech.stop();
+    setInput("");
+    setSendError(null);
+    sendLock.current = false;
+    setSending(false);
+    setLoading(false);
+    spokenRef.current = "";
+  }, [scopeKey]);
+  useEffect(() => {
+    if (!open || live.on) {
+      voiceInput.stop();
+      speech.stop();
+    }
+  }, [open, live.on]);
+  useEffect(() => {
+    if (!host || !open) return;
+    const request = takeAmeenListening(location.pathname);
+    if (request === "call") setWantVoice(true);
+    if (request === "brief")
+      askAmeen(
+        lang === "ar"
+          ? "أعدّ لي موجزًا قصيرًا وفق دوري في هذه اللجنة، مع ذكر مرجع وخطوة متابعة."
+          : "Brief me for my role in this committee with a source and next step.",
+      );
+  }, [host, open, location.pathname, ready]);
+  useEffect(() => {
+    if (!open || accessDenied || verifyFailed) {
+      setWantVoice(false);
+      return;
+    }
+    if (wantVoice && ready) {
+      setWantVoice(false);
+      startLive();
+    }
+  }, [wantVoice, open, ready, accessDenied, verifyFailed]);
 
   const name = ameenName(lang);
   const contextLabel = t(context.label.ar, context.label.en);
@@ -127,10 +251,15 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
       : null;
 
   // Locale changes continue the same scope-bound conversation; older messages stay intact.
-  const metadata = useMemo(() => ({
-    scope: scopeKey, context_key: contextKey,
-    committee_id: committee?.id || null, organization_id: organization?.id || null,
-  }), [scopeKey, contextKey, committee?.id, organization?.id]);
+  const metadata = useMemo(
+    () => ({
+      scope: scopeKey,
+      context_key: contextKey,
+      committee_id: committee?.id || null,
+      organization_id: organization?.id || null,
+    }),
+    [scopeKey, contextKey, committee?.id, organization?.id],
+  );
   const metadataKey = JSON.stringify(metadata);
 
   // Crossing into another context starts a clean, non-mixing thread.
@@ -152,34 +281,57 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     // so one reader never has two threads (and two voices) running.
     if (!host) return;
     const scopeReady = !route.orgRef || verified;
-    if (!open || conversation || !isActive || accessDenied || !scopeReady) return;
+    if (
+      !open ||
+      !ready ||
+      live.on ||
+      conversation ||
+      !isActive ||
+      accessDenied ||
+      !scopeReady
+    )
+      return;
     let cancelled = false;
     (async () => {
       setLoading(true);
       try {
-        const list = await base44.agents.listConversations({ agent_name: agentName });
+        const list = await base44.agents.listConversations({
+          agent_name: agentName,
+        });
         const meta = JSON.parse(metadataKey);
         // A thread is reused only when it is bound to the SAME organization and committee — the
         // scope string alone could re-attach a thread to a scope it was not opened in.
         const existing = (list || []).find((c) => {
           if (!c.metadata) return false;
-          return c.metadata.scope === meta.scope
-            && c.metadata.context_key === meta.context_key
-            && (c.metadata.committee_id || null) === (meta.committee_id || null)
-            && (c.metadata.organization_id || null) === (meta.organization_id || null);
+          return (
+            c.metadata.scope === meta.scope &&
+            c.metadata.context_key === meta.context_key &&
+            (c.metadata.committee_id || null) === (meta.committee_id || null) &&
+            (c.metadata.organization_id || null) ===
+              (meta.organization_id || null)
+          );
         });
-        const conv = existing ? await base44.agents.getConversation(existing.id) : await base44.agents.createConversation({
-          agent_name: agentName,
-          metadata: {
-            name: `${name} · ${scopeName || contextLabel}`,
-            context:
-              lang === "ar"
-                ? `السياق: ${contextLabel} · الدور: ${roleLabel} · لغة الرد: لغة رسالة المستخدم — العربية مدعومة كاملة بأي لهجة، والإنجليزية عند الكتابة بها`
-                : `Context: ${contextLabel} · Role: ${roleLabel} · Reply language: the language of the user's message — Arabic is fully supported in any dialect, English when written in English.`,
-            ...meta, ui_locale: lang, response_language: "auto",
-          },
-        });
+        const conv = existing
+          ? await base44.agents.getConversation(existing.id)
+          : await base44.agents.createConversation({
+              agent_name: agentName,
+              metadata: {
+                name: `${name} · ${scopeName || contextLabel}`,
+                context:
+                  lang === "ar"
+                    ? `السياق: ${contextLabel} · الدور: ${roleLabel} · لغة الرد: لغة رسالة المستخدم — العربية مدعومة كاملة بأي لهجة، والإنجليزية عند الكتابة بها`
+                    : `Context: ${contextLabel} · Role: ${roleLabel} · Reply language: the language of the user's message — Arabic is fully supported in any dialect, English when written in English.`,
+                ...meta,
+                ui_locale: lang,
+                response_language: "auto",
+              },
+            });
         if (!cancelled) {
+          spokenRef.current = stripAmeenDirective(
+            [...(conv.messages || [])]
+              .reverse()
+              .find((m) => m.role === "assistant")?.content || "",
+          );
           setConversation(conv);
           setMessages(conv.messages || []);
           setSendError(null);
@@ -191,110 +343,180 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
           setSendError(
             code
               ? refusalMessage(code, t)
-              : t('تعذّر فتح محادثة أمين.', 'The AMEEN conversation could not be opened.')
+              : t(
+                  "تعذّر فتح محادثة أمين.",
+                  "The AMEEN conversation could not be opened.",
+                ),
           );
         }
       }
       if (!cancelled) setLoading(false);
     })();
-    return () => { cancelled = true; };
-  }, [open, conversation, metadataKey, isActive, accessDenied, verified, verifyFailed, route.orgRef, agentName, name, scopeName, contextLabel, roleLabel]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    ready,
+    live.on,
+    open,
+    conversation,
+    metadataKey,
+    isActive,
+    accessDenied,
+    verified,
+    verifyFailed,
+    route.orgRef,
+    agentName,
+    name,
+    scopeName,
+    contextLabel,
+    roleLabel,
+  ]);
 
   useEffect(() => {
-    if (!conversation || conversation.metadata?.scope !== scopeKey) return;
-    const unsub = base44.agents.subscribeToConversation(conversation.id, (data) => {
-      if (data.metadata?.scope && data.metadata.scope !== scopeKey) return;
-      setMessages(data.messages || []);
-    });
+    if (!ready || !conversation || conversation.metadata?.scope !== scopeKey)
+      return;
+    const unsub = base44.agents.subscribeToConversation(
+      conversation.id,
+      (data) => {
+        if (data.metadata?.scope && data.metadata.scope !== scopeKey) return;
+        setMessages(data.messages || []);
+      },
+    );
     return unsub;
-  }, [conversation, scopeKey]);
+  }, [ready, conversation, scopeKey]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: "smooth",
+    });
   }, [messages]);
 
   // History is evidence: never regenerate or replace previous-language replies.
   // The server adds the active locale contract only to the next consultation.
-  const displayMessages = useMemo(() => messages
-    .filter((m) => !isAmeenReloadMessage(m.content))
-    .map((m) => ({ ...m, content: stripAmeenDirective(m.content) })), [messages]);
+  const displayMessages = useMemo(
+    () =>
+      messages
+        .filter((m) => !isAmeenReloadMessage(m.content))
+        .map((m) => ({ ...m, content: stripAmeenDirective(m.content) })),
+    [messages],
+  );
 
   // ── Voice: the newest reply is read once, in its own language. ──
   const lastReply = useMemo(() => {
     for (let i = displayMessages.length - 1; i >= 0; i -= 1) {
-      if (displayMessages[i].role !== "user") return displayMessages[i];
+      if (displayMessages[i].role === "assistant") return displayMessages[i];
     }
     return null;
   }, [displayMessages]);
   const lastReplyText = lastReply?.content || "";
 
-  // Opening a thread never replays its history aloud: the reader's last reply is seeded as
-  // already-spoken, so only what arrives from now on is read.
-  const seededRef = useRef(false);
-  const loadedOnceRef = useRef(false);
   useEffect(() => {
-    if (open && !loading) loadedOnceRef.current = true;
-  }, [open, loading]);
-  useEffect(() => {
-    if (!open) {
-      seededRef.current = false;
-      loadedOnceRef.current = false;
+    if (!host || !lastReplyText || conversation?.metadata?.scope !== scopeKey)
+      return;
+    if (!ready || !voiceOn || live.on || voiceInput.listening) {
+      spokenRef.current = lastReplyText;
       return;
     }
-    if (seededRef.current || !loadedOnceRef.current) return;
-    spokenRef.current = lastReplyText;
-    seededRef.current = true;
-  }, [open, loading, lastReplyText]);
-
-  useEffect(() => {
-    if (!host) return;
-    if (!voiceOn || !open || !lastReplyText) return;
-    if (spokenRef.current === lastReplyText) return;
-    spokenRef.current = lastReplyText;
-    speech.speak(lastReplyText, detectLanguage(lastReplyText) || lang);
-  }, [voiceOn, open, lastReplyText, lang, speech]);
-
-  // Closing the panel or leaving the scope stops the voice: he never speaks into a context
-  // the reader has already left. The ref keeps the cleanup off the speech object's identity —
-  // otherwise toggling `speaking` would re-run the cleanup and cancel the reply it just began.
-  const speechRef = useRef(speech);
-  speechRef.current = speech;
-  useEffect(() => {
-    if (!open) speechRef.current.stop();
-  }, [open]);
-  useEffect(() => () => speechRef.current.stop(), [scopeKey]);
-
+    if (
+      spokenRef.current === lastReplyText ||
+      sending ||
+      loading ||
+      displayMessages.at(-1)?.role !== "assistant" ||
+      lastReply?.tool_calls?.some((x) =>
+        ["pending", "running", "in_progress"].includes(x.status),
+      )
+    )
+      return;
+    const timer = setTimeout(() => {
+      if (
+        !visibleRef.current ||
+        session.current !== scopeKey ||
+        document.hidden
+      )
+        return;
+      spokenRef.current = lastReplyText;
+      speech.speak(
+        lastReplyText,
+        detectLanguage(lastReplyText) || lang,
+        chosen,
+      );
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [
+    host,
+    ready,
+    voiceOn,
+    live.on,
+    voiceInput.listening,
+    lastReplyText,
+    lang,
+    sending,
+    loading,
+    scopeKey,
+    conversation,
+    displayMessages,
+    chosen,
+  ]);
   const send = async (text) => {
     const content = (text ?? input).trim();
-    if (!content || !conversation || verifyFailed || conversation.metadata?.scope !== scopeKey || sendLock.current) return;
+    if (
+      !ready ||
+      live.on ||
+      !content ||
+      !conversation ||
+      verifyFailed ||
+      conversation.metadata?.scope !== scopeKey ||
+      sendLock.current
+    )
+      return;
+    speech.stop();
+    voiceInput.stop();
     sendLock.current = true;
     setSendError(null);
     setInput("");
     setSending(true);
     // Every consultation is recorded — «أمين» is never a silent channel.
-    base44.functions.invoke("LogAmeenAction", {
-      org_ref: route?.orgRef || null,
-      committee_ref: route?.committeeRef || null,
-      context_key: contextKey,
-      question: content,
-      demo_mode: isDemo,
-      demo_persona_key: demoPersonaKey,
-      language: lang,
-      showcase_token: isDemo ? showcaseToken : null,
-    }).catch(() => {});
+    base44.functions
+      .invoke("LogAmeenAction", {
+        org_ref: route?.orgRef || null,
+        committee_ref: route?.committeeRef || null,
+        context_key: contextKey,
+        question: "",
+        demo_mode: isDemo,
+        demo_persona_key: demoPersonaKey,
+        language: lang,
+        showcase_token: isDemo ? showcaseToken : null,
+      })
+      .catch(() => {});
     try {
-      const res = await base44.functions.invoke('SendAmeenMessage', { conversation_id: conversation.id, language: lang, question: content, scope_key: scopeKey, context_key: contextKey, committee_id: committee?.id || null, organization_id: organization?.id || null, showcase_token: isDemo ? showcaseToken : null });
+      const res = await base44.functions.invoke("SendAmeenMessage", {
+        conversation_id: conversation.id,
+        language: lang,
+        question: content,
+        scope_key: scopeKey,
+        context_key: contextKey,
+        committee_id: committee?.id || null,
+        organization_id: organization?.id || null,
+        showcase_token: isDemo ? showcaseToken : null,
+      });
       // The turn the server prepared is posted by THIS session — the conversation belongs to it.
       const prepared = res?.data?.content;
       if (!prepared) {
-        const missing = new Error('empty_prepared_turn');
-        missing.code = 'failed';
+        const missing = new Error("empty_prepared_turn");
+        missing.code = "failed";
         throw missing;
       }
-      await base44.agents.addMessage(conversation, { role: 'user', content: prepared });
+      if (session.current !== scopeKey || !visibleRef.current) return;
+      await base44.agents.addMessage(conversation, {
+        role: "user",
+        content: prepared,
+      });
       const updated = await base44.agents.getConversation(conversation.id);
-      setMessages(updated?.messages || []);
+      if (session.current === scopeKey) setMessages(updated?.messages || []);
     } catch (error) {
+      if (session.current !== scopeKey) return;
       const code = error?.response?.data?.code || error?.code || "";
       setSendError(refusalMessage(code, t));
       // A conversation that no longer belongs to this scope is not a dead end: it is dropped so a
@@ -305,8 +527,10 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
         setInput(content);
       }
     } finally {
-      sendLock.current = false;
-      setSending(false);
+      if (session.current === scopeKey) {
+        sendLock.current = false;
+        setSending(false);
+      }
     }
   };
 
@@ -317,41 +541,52 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     if (!pendingPrompt || !isActive || accessDenied || verifyFailed) return;
     setOpen(true);
     setScopeNotice(null);
-    if (!conversation || loading) return;
+    if (
+      !ready ||
+      live.on ||
+      !conversation ||
+      loading ||
+      conversation.metadata?.scope !== scopeKey ||
+      sendLock.current
+    )
+      return;
     send(pendingPrompt);
     consumeAmeenPrompt();
-  }, [pendingPrompt, conversation, loading, isActive, accessDenied]);
+  }, [
+    pendingPrompt,
+    conversation,
+    loading,
+    isActive,
+    accessDenied,
+    ready,
+    sending,
+    live.on,
+  ]);
 
-  // ── Hearing: one recognizer, one dispatch. A spoken turn goes through the SAME governed
-  //    pipeline as a typed one — there is no second path into «أمين». ──
-  const voiceInput = useAmeenVoiceInput({ lang, onFinal: (text) => send(text) });
-  const { stop: stopVoice } = voiceInput;
-  useEffect(() => {
-    if (!open) stopVoice();
-  }, [open, stopVoice]);
-
-  // A spoken invitation ("تحدّث مع أمين") is honoured once, on the gesture chain that opened
-  // the panel: the reader never has to press the microphone a second time.
-  useEffect(() => {
-    if (!host || !open) return;
-    if (!takeAmeenListening()) return;
-    if (voiceInput.supported && !voiceInput.listening) voiceInput.start();
-  }, [host, open, voiceInput.supported, voiceInput.listening, voiceInput.start]);
-
-  const disabled = !isActive || accessDenied || verifyFailed || sending || loading || !conversation || conversation.metadata?.scope !== scopeKey;
+  const disabled =
+    live.on ||
+    !ready ||
+    !isActive ||
+    accessDenied ||
+    verifyFailed ||
+    sending ||
+    loading ||
+    !conversation ||
+    conversation.metadata?.scope !== scopeKey;
 
   const panel = (children) => (
     <Sheet open={open} onOpenChange={setOpen}>
       {children}
       <SheetContent
-        side="left"
+        dir={lang === "ar" ? "rtl" : "ltr"}
+        side={lang === "ar" ? "left" : "right"}
         className={cn(
-          "w-full flex flex-col p-0 gap-0 transition-[max-width] duration-200",
-          expanded ? "sm:max-w-2xl" : "sm:max-w-md"
+          "w-full flex flex-col h-[100dvh] overflow-y-auto p-0 gap-0 transition-[max-width] duration-200",
+          expanded ? "sm:max-w-2xl" : "sm:max-w-md",
         )}
       >
         {/* Identity header */}
-        <div className="bg-sidebar text-sidebar-foreground px-4 py-3 flex items-center gap-3 border-b border-sidebar-border">
+        <div className="bg-sidebar text-sidebar-foreground pl-4 pr-12 py-3 flex items-center gap-3 border-b border-sidebar-border">
           <AmeenEmblem size={36} tone="inverse" />
           <div className="min-w-0 flex-1">
             <SheetTitle className="text-sm font-semibold tracking-wide leading-tight text-sidebar-foreground">
@@ -362,43 +597,86 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
             </p>
           </div>
           <button
-            onClick={() => setVoiceOn((v) => {
-              const next = !v;
-              try { localStorage.setItem("lijan_ameen_voice", next ? "on" : "off"); } catch { /* storage blocked */ }
-              if (!next) speech.stop();
-              return next;
-            })}
-            disabled={!speech.supported}
+            onClick={() =>
+              setVoiceOn((v) => {
+                const next = !v;
+                try {
+                  localStorage.setItem(
+                    "lijan_ameen_voice",
+                    next ? "on" : "off",
+                  );
+                } catch {
+                  /* storage blocked */
+                }
+                if (!next) speech.stop();
+                return next;
+              })
+            }
+            disabled={live.on || !speech.supported}
             aria-pressed={voiceOn}
-            aria-label={voiceOn ? t("إيقاف صوت أمين", "Turn AMEEN's voice off") : t("تشغيل صوت أمين", "Turn AMEEN's voice on")}
-            title={voiceOn ? t("إيقاف صوت أمين", "Turn AMEEN's voice off") : t("تشغيل صوت أمين", "Turn AMEEN's voice on")}
+            aria-label={
+              voiceOn
+                ? t("إيقاف صوت أمين", "Turn AMEEN's voice off")
+                : t("تشغيل صوت أمين", "Turn AMEEN's voice on")
+            }
+            title={
+              voiceOn
+                ? t("إيقاف صوت أمين", "Turn AMEEN's voice off")
+                : t("تشغيل صوت أمين", "Turn AMEEN's voice on")
+            }
             className="flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors disabled:opacity-40"
           >
-            {voiceOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            {voiceOn ? (
+              <Volume2 className="w-4 h-4" />
+            ) : (
+              <VolumeX className="w-4 h-4" />
+            )}
           </button>
           <button
             onClick={() => setExpanded((v) => !v)}
             className="hidden sm:flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
-            aria-label={expanded ? t("تصغير", "Collapse") : t("عرض كامل", "Expand")}
+            aria-label={
+              expanded ? t("تصغير", "Collapse") : t("عرض كامل", "Expand")
+            }
           >
-            {expanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {expanded ? (
+              <Minimize2 className="w-4 h-4" />
+            ) : (
+              <Maximize2 className="w-4 h-4" />
+            )}
           </button>
         </div>
 
+        {host && isActive && !accessDenied && !verifyFailed && (
+          <LiveBar
+            live={live}
+            ready={ready && !sending}
+            start={startLive}
+            readAloud={speech.speaking}
+          />
+        )}
         {/* Live context strip */}
-        <div className="px-4 py-2.5 bg-card border-b border-border space-y-1.5" dir="auto">
+        <div
+          className="px-4 py-2 bg-card border-b border-border space-y-1.5 max-h-[17dvh] overflow-y-auto shrink-0"
+          dir="auto"
+        >
           <div className="flex items-center gap-2 text-xs text-foreground">
             <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
             <span className="font-medium">
-              {t("السياق الحالي", "Current context")}: {scopeName ? `${scopeName} · ` : ""}{contextLabel}
+              {t("السياق الحالي", "Current context")}:{" "}
+              {scopeName ? `${scopeName} · ` : ""}
+              {contextLabel}
             </span>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span>{t("دورك", "Your role")}: {roleLabel}</span>
+            <span>
+              {t("دورك", "Your role")}: {roleLabel}
+            </span>
           </div>
           {(() => {
-            const path = lang === "ar" ? contextPath : (contextPathEn || contextPath);
+            const path =
+              lang === "ar" ? contextPath : contextPathEn || contextPath;
             const parts = path?.parts || [];
             if (parts.length === 0) return null;
             return (
@@ -407,177 +685,331 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
               </p>
             );
           })()}
-          <p className="text-[11px] text-muted-foreground leading-relaxed">{t(context.scopeNote.ar, context.scopeNote.en)}</p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            {t(context.scopeNote.ar, context.scopeNote.en)}
+          </p>
           {isDemo && (
             <p className="text-[11px] text-accent leading-relaxed">
               {t(
                 "نطاق العرض التجريبي — بيانات افتراضية غير حقيقية، والسجلات النظامية غير متاحة في هذا الوضع.",
-                "Exploration scope — fictional data only; governed records are not reachable in this mode."
+                "Exploration scope — fictional data only; governed records are not reachable in this mode.",
               )}
             </p>
           )}
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-background" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-          {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
-          {!isActive ? (
-            <div className="text-center py-12 space-y-2">
-              <Lock className="w-7 h-7 text-muted-foreground/50 mx-auto" />
-              <p className="text-sm text-muted-foreground">
-                {t("«أمين» متاح للمستخدمين المسجّلين.", "AMEEN is available to registered users.")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("سجّل الدخول لاستخدامه في هذا السياق.", "Sign in to use AMEEN in this context.")}
-              </p>
-              <Button asChild size="sm" variant="outline" className="mt-1">
-                <Link to="/login">{t("تسجيل الدخول", "Sign in")}</Link>
-              </Button>
-            </div>
-          ) : accessDenied ? (
-            <div className="text-center py-12 space-y-2">
-              <Lock className="w-7 h-7 text-muted-foreground/50 mx-auto" />
-              <p className="text-sm text-muted-foreground">
-                {t("لا تملك عضوية فعّالة في هذا النطاق.", "You hold no active membership in this scope.")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("لا يمكن لـ«أمين» الوصول إلى محتوى لست طرفاً فيه.", "AMEEN cannot reach content you are not party to.")}
-              </p>
-            </div>
-          ) : verifyFailed ? (
-            <div className="text-center py-12 space-y-2">
-              <ShieldAlert className="w-7 h-7 text-muted-foreground/50 mx-auto" />
-              <p className="text-sm text-muted-foreground">
-                {t("تعذّر التحقق من سياقك الآن.", "Your context could not be verified right now.")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  "لا يسأل «أمين» ولا يجيب قبل أن يتحقق الخادم من سياقك ودورك.",
-                  "AMEEN neither asks nor answers before the server verifies your context and role."
+        {live.on ? (
+          <div
+            className="flex-1 min-h-24 overflow-auto p-4 space-y-3"
+            dir="auto"
+          >
+            {live.userText && (
+              <p className="text-sm text-muted-foreground">{live.userText}</p>
+            )}
+            <p className="text-base leading-relaxed">
+              {live.caption ||
+                t(
+                  "اسألني عن دورك وما يحتاج متابعتك. يمكنك مقاطعتي أثناء الرد.",
+                  "Ask about your role and next steps. You can interrupt me.",
                 )}
-              </p>
-              <Button size="sm" variant="outline" onClick={reverify} className="mt-1">
-                <RefreshCw className="w-4 h-4" />
-                {t("إعادة المحاولة", "Try again")}
-              </Button>
-            </div>
-          ) : loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <>
-              {scopeNotice && messages.length === 0 && (
-                <div className="rounded-lg border border-accent/30 bg-accent/5 px-3 py-2.5 text-xs text-foreground leading-relaxed">
-                  {t("تم الانتقال إلى", "Switched to")} {scopeNotice}.{" "}
-                  {t(
-                    "لن تُستخدم معلومات السياق السابق هنا.",
-                    "Information from the previous context will not be used here."
-                  )}
-                </div>
+            </p>
+          </div>
+        ) : (
+          <>
+            <div
+              ref={scrollRef}
+              className="flex-1 min-h-24 overflow-y-auto p-4 space-y-3 bg-background"
+              dir={lang === "ar" ? "rtl" : "ltr"}
+            >
+              {sendError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {sendError}
+                </p>
               )}
-
-              {messages.length === 0 ? (
-                <div className="py-8 space-y-5">
-                  <div className="text-center space-y-1.5">
-                    <AmeenEmblem size={44} tone="outline" className="mx-auto" />
-                    <p className="text-sm font-medium text-foreground">
-                      {t("مرحباً بك، معك «أمين»", "Welcome — AMEEN here")}
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed px-2">
-                      {openingMessage
-                        ? t(openingMessage.ar, openingMessage.en)
-                        : t(context.scopeNote.ar, context.scopeNote.en)}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {context.prompts.map((p) => {
-                      const label = t(p.ar, p.en);
-                      return (
-                        <button
-                          key={p.en}
-                          onClick={() => send(label)}
-                          className="text-xs px-3 py-1.5 rounded-full border border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 transition-colors"
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {!isActive ? (
+                <div className="text-center py-12 space-y-2">
+                  <Lock className="w-7 h-7 text-muted-foreground/50 mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    {t(
+                      "«أمين» متاح للمستخدمين المسجّلين.",
+                      "AMEEN is available to registered users.",
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "سجّل الدخول لاستخدامه في هذا السياق.",
+                      "Sign in to use AMEEN in this context.",
+                    )}
+                  </p>
+                  <Button asChild size="sm" variant="outline" className="mt-1">
+                    <Link to="/login">{t("تسجيل الدخول", "Sign in")}</Link>
+                  </Button>
+                </div>
+              ) : accessDenied ? (
+                <div className="text-center py-12 space-y-2">
+                  <Lock className="w-7 h-7 text-muted-foreground/50 mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    {t(
+                      "لا تملك عضوية فعّالة في هذا النطاق.",
+                      "You hold no active membership in this scope.",
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "لا يمكن لـ«أمين» الوصول إلى محتوى لست طرفاً فيه.",
+                      "AMEEN cannot reach content you are not party to.",
+                    )}
+                  </p>
+                </div>
+              ) : verifyFailed ? (
+                <div className="text-center py-12 space-y-2">
+                  <ShieldAlert className="w-7 h-7 text-muted-foreground/50 mx-auto" />
+                  <p className="text-sm text-muted-foreground">
+                    {t(
+                      "تعذّر التحقق من سياقك الآن.",
+                      "Your context could not be verified right now.",
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "لا يسأل «أمين» ولا يجيب قبل أن يتحقق الخادم من سياقك ودورك.",
+                      "AMEEN neither asks nor answers before the server verifies your context and role.",
+                    )}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={reverify}
+                    className="mt-1"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    {t("إعادة المحاولة", "Try again")}
+                  </Button>
+                </div>
+              ) : !ready || loading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                 </div>
               ) : (
-                displayMessages.map((m, i) => (
-                  <MessageBubble
-                    key={i}
-                    message={m}
-                    speaking={speech.speaking && m === lastReply}
-                    onSpeak={speech.supported
-                      ? (text) => (speech.speaking ? speech.stop() : speech.speak(text, detectLanguage(text) || lang))
-                      : null}
-                  />
-                ))
-              )}
-            </>
-          )}
-        </div>
+                <>
+                  {scopeNotice && messages.length === 0 && (
+                    <div className="rounded-lg border border-accent/30 bg-accent/5 px-3 py-2.5 text-xs text-foreground leading-relaxed">
+                      {t("تم الانتقال إلى", "Switched to")} {scopeNotice}.{" "}
+                      {t(
+                        "لن تُستخدم معلومات السياق السابق هنا.",
+                        "Information from the previous context will not be used here.",
+                      )}
+                    </div>
+                  )}
 
-        {isActive && !accessDenied && (
-          <div className="p-3 border-t border-border bg-card space-y-2" dir="auto">
-            {voiceInput.listening && (
-              <p className="text-xs text-muted-foreground leading-relaxed px-1" role="status" aria-live="polite">
-                {voiceInput.interim || t("أستمع إليك…", "Listening…")}
-              </p>
-            )}
-            {voiceInput.state === "denied" && (
-              <p className="text-xs text-destructive leading-relaxed px-1">
-                {t(
-                  "لم يُسمح باستخدام الميكروفون. يمكنك الكتابة بدلًا منه.",
-                  "Microphone access was refused. You can type instead."
-                )}
-              </p>
-            )}
-            {!voiceInput.supported && (
-              <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
-                {t(
-                  "الإدخال الصوتي غير متاح في هذا المتصفح — الكتابة تعمل كاملة.",
-                  "Voice input is not available in this browser — typing works fully."
-                )}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <Button
-                size="icon"
-                variant={voiceInput.listening ? "default" : "outline"}
-                onClick={() => {
-                  if (voiceInput.listening) { voiceInput.stop(); return; }
-                  speech.stop();
-                  voiceInput.start();
-                }}
-                disabled={disabled || !voiceInput.supported}
-                aria-pressed={voiceInput.listening}
-                aria-label={voiceInput.listening ? t("إيقاف الاستماع", "Stop listening") : t("تحدّث مع أمين", "Talk to Ameen")}
-                title={voiceInput.listening ? t("إيقاف الاستماع", "Stop listening") : t("تحدّث مع أمين", "Talk to Ameen")}
-                className="rounded-lg shrink-0"
-              >
-                {voiceInput.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              </Button>
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
-                placeholder={t("اكتب رسالتك…", "Type your message…")}
-                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/30 transition-colors"
-                disabled={disabled}
-              />
-              <Button
-                size="icon"
-                onClick={() => send()}
-                disabled={disabled || !input.trim()}
-                className="rounded-lg shrink-0"
-              >
-                <Send className="w-4 h-4" />
-              </Button>
+                  {messages.length === 0 ? (
+                    <div className="py-8 space-y-5">
+                      <div className="text-center space-y-1.5">
+                        <AmeenEmblem
+                          size={44}
+                          tone="outline"
+                          className="mx-auto"
+                        />
+                        <p className="text-sm font-medium text-foreground">
+                          {t("مرحباً بك، معك «أمين»", "Welcome — AMEEN here")}
+                        </p>
+                        <p className="text-xs text-muted-foreground leading-relaxed px-2">
+                          {openingMessage
+                            ? t(openingMessage.ar, openingMessage.en)
+                            : t(context.scopeNote.ar, context.scopeNote.en)}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        {context.prompts.map((p) => {
+                          const label = t(p.ar, p.en);
+                          return (
+                            <button
+                              key={p.en}
+                              onClick={() => send(label)}
+                              className="text-xs px-3 py-1.5 rounded-full border border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    displayMessages.map((m, i) => (
+                      <MessageBubble
+                        key={i}
+                        message={m}
+                        speaking={speech.speaking && m === lastReply}
+                        onSpeak={
+                          speech.supported
+                            ? (text) =>
+                                speech.speaking
+                                  ? speech.stop()
+                                  : speech.speak(
+                                      text,
+                                      detectLanguage(text) || lang,
+                                      chosen,
+                                    )
+                            : null
+                        }
+                      />
+                    ))
+                  )}
+                </>
+              )}
             </div>
-          </div>
+
+            {isActive && !accessDenied && (
+              <div
+                className="p-3 border-t border-border bg-card space-y-2"
+                dir="auto"
+              >
+                {speech.error && (
+                  <p className="text-xs" role="alert">
+                    {t(
+                      "تعذّرت القراءة بالصوت المحلي. جرّب المحادثة المباشرة.",
+                      "Local reading unavailable. Try a live call.",
+                    )}
+                  </p>
+                )}
+                {lang === "ar" &&
+                  speech.voices.some((v) => /^ar/i.test(v.lang)) && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <select
+                        className="min-w-0 max-w-[68%] bg-background"
+                        aria-label="صوت قراءة النص"
+                        value={voiceKey}
+                        onChange={(e) => {
+                          choose(e.target.value);
+                          speech.stop();
+                          try {
+                            localStorage.setItem("lj.ar.voice", e.target.value);
+                          } catch {
+                            /* optional */
+                          }
+                        }}
+                      >
+                        <option value="">صوت القراءة المحلي</option>
+                        {speech.voices
+                          .filter((v) => /^ar/i.test(v.lang))
+                          .map((v) => (
+                            <option key={v.voiceURI} value={v.voiceURI}>
+                              {v.name}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        onClick={() =>
+                          speech.speaking
+                            ? speech.stop()
+                            : speech.speak(
+                                "أنا أمين، مساعدك في لجان. هل نراجع القرار رقم 01/2026؟",
+                                "ar",
+                                chosen,
+                              )
+                        }
+                      >
+                        {speech.speaking ? "إيقاف" : "جرّب الصوت"}
+                      </button>
+                    </div>
+                  )}
+                {voiceInput.supported && (
+                  <p className="text-[11px] text-muted-foreground">
+                    {t(
+                      "الميكروفون الصغير للإملاء عبر المتصفح وقد يستخدم خدمة خارجية.",
+                      "The small mic dictates via your browser and may use an external service.",
+                    )}
+                  </p>
+                )}
+                {voiceInput.state === "error" && (
+                  <p role="alert" className="text-xs">
+                    {t(
+                      "تعذّر الإملاء. جرّب بدء محادثة صوتية.",
+                      "Dictation failed. Try a live call.",
+                    )}
+                  </p>
+                )}
+                {voiceInput.listening && (
+                  <p
+                    className="text-xs text-muted-foreground leading-relaxed px-1"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {voiceInput.interim || t("أستمع إليك…", "Listening…")}
+                  </p>
+                )}
+                {voiceInput.state === "denied" && (
+                  <p className="text-xs text-destructive leading-relaxed px-1">
+                    {t(
+                      "لم يُسمح باستخدام الميكروفون. يمكنك الكتابة بدلًا منه.",
+                      "Microphone access was refused. You can type instead.",
+                    )}
+                  </p>
+                )}
+                {!voiceInput.supported && (
+                  <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
+                    {t(
+                      "إملاء المتصفح غير متاح. استخدم المحادثة المباشرة أو الكتابة.",
+                      "Browser dictation unavailable. Use live audio or type.",
+                    )}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <Button
+                    size="icon"
+                    variant={voiceInput.listening ? "default" : "outline"}
+                    onClick={() => {
+                      if (voiceInput.listening) {
+                        voiceInput.stop();
+                        return;
+                      }
+                      speech.stop();
+                      voiceInput.start();
+                    }}
+                    disabled={disabled || !voiceInput.supported}
+                    aria-pressed={voiceInput.listening}
+                    aria-label={
+                      voiceInput.listening
+                        ? t("إيقاف الاستماع", "Stop listening")
+                        : t("إملاء سؤال", "Dictate question")
+                    }
+                    title={
+                      voiceInput.listening
+                        ? t("إيقاف الاستماع", "Stop listening")
+                        : t("إملاء سؤال", "Dictate question")
+                    }
+                    className="rounded-lg shrink-0"
+                  >
+                    {voiceInput.listening ? (
+                      <MicOff className="w-4 h-4" />
+                    ) : (
+                      <Mic className="w-4 h-4" />
+                    )}
+                  </Button>
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) =>
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      (e.preventDefault(), send())
+                    }
+                    placeholder={t("اكتب رسالتك…", "Type your message…")}
+                    className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/30 transition-colors"
+                    disabled={disabled}
+                  />
+                  <Button
+                    size="icon"
+                    onClick={() => send()}
+                    disabled={disabled || !input.trim()}
+                    className="rounded-lg shrink-0"
+                  >
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </SheetContent>
     </Sheet>
@@ -598,11 +1030,13 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
           className={cn(
             "flex items-center w-full min-h-[46px] rounded-md bg-white/10 text-sidebar-foreground transition-colors",
             "hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-            collapsed ? "justify-center px-0" : "gap-3 px-2.5"
+            collapsed ? "justify-center px-0" : "gap-3 px-2.5",
           )}
         >
           <AmeenEmblem size={20} tone="inverse" />
-          {!collapsed && <span className="text-[15px] font-medium truncate">{name}</span>}
+          {!collapsed && (
+            <span className="text-[15px] font-medium truncate">{name}</span>
+          )}
         </button>
       );
     }
@@ -613,18 +1047,25 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
           onClick={() => setOpen(true)}
           className={cn(
             "flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full bg-primary text-primary-foreground shadow-elevation-3 hover:bg-primary-dark transition-all duration-200 ease-sovereign hover:scale-105",
-            buttonClassName
+            buttonClassName,
           )}
           aria-label={name}
         >
           <AmeenEmblem size={22} tone="inverse" />
-          <span className="text-xs font-semibold whitespace-nowrap">{name}</span>
+          <span className="text-xs font-semibold whitespace-nowrap">
+            {name}
+          </span>
         </button>
       );
     }
 
     return (
-      <Button size="sm" variant="outline" className={buttonClassName} onClick={() => setOpen(true)}>
+      <Button
+        size="sm"
+        variant="outline"
+        className={buttonClassName}
+        onClick={() => setOpen(true)}
+      >
         <AmeenEmblem size={16} tone="outline" />
         {name}
       </Button>
@@ -632,23 +1073,13 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   }
 
   return panel(
-    variant === "floating" ? (
-      <button
-        onClick={() => setOpen(true)}
-        className={cn(
-          "flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full bg-primary text-primary-foreground shadow-elevation-3 hover:bg-primary-dark transition-all duration-200 ease-sovereign hover:scale-105",
-          buttonClassName
-        )}
-        aria-label={name}
-      >
-        <AmeenEmblem size={22} tone="inverse" />
-        <span className="text-xs font-semibold whitespace-nowrap">{name}</span>
-      </button>
-    ) : (
-      <Button size="sm" variant="outline" className={buttonClassName} onClick={() => setOpen(true)}>
-        <AmeenEmblem size={16} tone="outline" />
-        {name}
-      </Button>
-    )
+    <button
+      className="lj-dock"
+      aria-label={name}
+      title={name}
+      onClick={() => setOpen(true)}
+    >
+      <Seal small />
+    </button>,
   );
 }

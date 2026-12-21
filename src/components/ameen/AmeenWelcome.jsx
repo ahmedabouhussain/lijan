@@ -1,8 +1,16 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Mic, Volume2, X, ArrowLeft, Gavel, ListChecks, CalendarDays } from "lucide-react";
-import AmeenEmblem from "@/components/ameen/AmeenEmblem";
+import {
+  Mic,
+  Volume2,
+  X,
+  ArrowLeft,
+  Gavel,
+  ListChecks,
+  CalendarDays,
+} from "lucide-react";
+import { Seal } from "./LiveBar";
 import { Button } from "@/components/ui/button";
 import { useAmeen } from "@/lib/AmeenContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -25,10 +33,16 @@ const DOHA = "Asia/Qatar";
  * transform, no ghost), and the SAME conversation opens — the sidebar row and the corner orb
  * lead to that same thread.
  */
-export default function AmeenWelcome({ name, capacity, organization, appointments = [] }) {
+export default function AmeenWelcome({
+  name,
+  capacity,
+  organization,
+  appointments = [],
+}) {
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
-  const { askAmeen } = useAmeen();
+  const { actorId } = useAmeen();
+  const storageKey = WELCOME_KEY + actorId;
   const reduceMotion = useReducedMotion();
 
   const emblemRef = useRef(null);
@@ -36,20 +50,25 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
   const [travel, setTravel] = useState(null);
   const [hidden, setHidden] = useState(() => {
     try {
-      return sessionStorage.getItem(WELCOME_KEY) === "1";
+      return sessionStorage.getItem(storageKey) === "1";
     } catch {
       return false;
     }
   });
   const [selectedId, setSelectedId] = useState(appointments[0]?.id ?? null);
-  const selected = appointments.find((a) => a.id === selectedId) || appointments[0] || null;
+  const selected =
+    appointments.find((a) => a.id === selectedId) || appointments[0] || null;
 
   const { greeting, dohaTime } = useMemo(() => {
     let hour = 9;
     let time = "";
     try {
       hour = Number(
-        new Intl.DateTimeFormat("en-GB", { timeZone: DOHA, hour: "2-digit", hour12: false }).format(new Date())
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: DOHA,
+          hour: "2-digit",
+          hour12: false,
+        }).format(new Date()),
       );
       time = new Intl.DateTimeFormat(lang === "ar" ? "ar-QA" : "en-GB", {
         timeZone: DOHA,
@@ -60,7 +79,10 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
       /* an engine without a time zone table simply shows no clock */
     }
     return {
-      greeting: hour < 12 ? t("صباح الخير", "Good morning") : t("مساء الخير", "Good evening"),
+      greeting:
+        hour < 12
+          ? t("صباح الخير", "Good morning")
+          : t("مساء الخير", "Good evening"),
       dohaTime: time,
     };
   }, [lang, t]);
@@ -69,39 +91,39 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(WELCOME_KEY, "1");
+      sessionStorage.setItem(storageKey, "1");
     } catch {
       /* private modes may refuse storage: the card simply returns next visit */
     }
     setHidden(true);
   };
 
-  const briefPrompt = selected
-    ? lang === "ar"
-      ? `موجزي المختصر: ما الذي يستحق انتباهي الآن في لجنة «${selected.label}» بصفتي ${selected.role}؟ اذكر مصدرًا واحدًا، ثم خيّرني بين إجراءين.`
-      : `My short brief: what deserves my attention now in “${selected.label}” in my capacity as ${selected.role}? Name one source, then give me two actions.`
-    : lang === "ar"
-      ? "موجزي المختصر: ما الذي يستحق انتباهي الآن؟ اذكر مصدرًا واحدًا، ثم خيّرني بين إجراءين."
-      : "My short brief: what deserves my attention now? Name one source, then give me two actions.";
-
   // One identity travelling to its docked corner: measure both ends, move one element, then
   // hand off to the same conversation. Reduced motion opens immediately, without travel.
   const runTravel = (after) => {
     const src = emblemRef.current?.getBoundingClientRect();
-    const dock = document.querySelector("[data-ameen-dock]")?.getBoundingClientRect();
+    const dock = document
+      .querySelector("[data-ameen-dock]")
+      ?.getBoundingClientRect();
     if (reduceMotion || !src || !dock) {
       after();
       return;
     }
-    const size = 56;
+    const size = 60;
     afterTravelRef.current = after;
     setTravel({
-      from: { left: src.left, top: src.top, width: src.width, height: src.height },
+      from: {
+        left: src.left,
+        top: src.top,
+        width: src.width,
+        height: src.height,
+      },
       to: {
         left: dock.left + dock.width / 2 - size / 2,
         top: dock.top + dock.height / 2 - size / 2,
         width: size,
         height: size,
+        scale: 1,
       },
     });
   };
@@ -113,13 +135,16 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
     after?.();
   };
 
-  const talk = () => runTravel(() => requestAmeenListening());
-  const listen = () =>
+  const begin = (kind) =>
     runTravel(() => {
-      askAmeen(briefPrompt);
+      const target = selected?.href || "/";
+      dismiss();
+      requestAmeenListening(target, kind);
+      if (selected) navigate(target);
       setAmeenOpen(true);
     });
-
+  const talk = () => begin("call"),
+    listen = () => begin("brief");
   return (
     <section
       className="raqeem-card overflow-hidden"
@@ -128,12 +153,9 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
     >
       <div className="flex flex-col md:flex-row">
         {/* The welcoming face — the same mark that docks in the corner, at full presence. */}
-        <div className="flex items-center justify-center gap-4 md:gap-0 md:w-[196px] shrink-0 p-6 bg-primary/[0.04] border-b md:border-b-0 md:border-e border-border">
-          <div
-            ref={emblemRef}
-            className={cn("rounded-[26px] bg-card border border-border shadow-elevation-2 p-3", travel && "invisible")}
-          >
-            <AmeenEmblem size={104} tone="solid" />
+        <div className="lj-welcome md:w-[30%] shrink-0">
+          <div ref={emblemRef} className={cn("flex", travel && "invisible")}>
+            <Seal />
           </div>
         </div>
 
@@ -145,10 +167,13 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
                 {name ? `، ${name}` : ""}
               </h2>
               <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                {t("أنا", "I am")} <span className="font-semibold text-foreground">{ameenName(lang)}</span>
+                {t("أنا", "I am")}{" "}
+                <span className="font-semibold text-foreground">
+                  {ameenName(lang)}
+                </span>
                 {t(
                   " — أعمل من سجلات لجان™ التي تملك صلاحية الوصول إليها فقط.",
-                  " — I work only from LIJAN™ records you are authorized to reach."
+                  " — I work only from LIJAN™ records you are authorized to reach.",
                 )}
               </p>
               <p className="ui-meta text-muted-foreground mt-1.5">
@@ -164,7 +189,7 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
             </div>
             <button
               type="button"
-              onClick={dismiss}
+              onClick={() => runTravel(dismiss)}
               aria-label={t("إخفاء الترحيب", "Dismiss welcome")}
               className="shrink-0 w-8 h-8 -mt-1 -me-1 rounded-control flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors sovereign-focus"
             >
@@ -181,12 +206,12 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
               </p>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  `لديك ${appointments.length} تعيينًا نافذًا — اختر اللجنة وسأعمل في سياقها.`,
-                  `You hold ${appointments.length} active appointment${appointments.length === 1 ? "" : "s"} — choose the committee and I will work in its scope.`
+                  `اللجان المعروضة في حسابك ${appointments.length} — اختر اللجنة وسأعمل في سياقها.`,
+                  `Your workspace lists ${appointments.length} committees — choose the committee and I will work in its scope.`,
                 )}
               </p>
               <div className="flex flex-wrap gap-2 pt-0.5">
-                {appointments.slice(0, 4).map((a) => {
+                {appointments.map((a) => {
                   const active = selected?.id === a.id;
                   return (
                     <button
@@ -198,12 +223,17 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
                         "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs border transition-colors sovereign-focus max-w-full",
                         active
                           ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-card text-foreground border-border hover:border-primary/30"
+                          : "bg-card text-foreground border-border hover:border-primary/30",
                       )}
                     >
                       <Gavel className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{a.label}</span>
-                      <span className={cn("shrink-0", active ? "opacity-80" : "text-muted-foreground")}>
+                      <span
+                        className={cn(
+                          "shrink-0",
+                          active ? "opacity-80" : "text-muted-foreground",
+                        )}
+                      >
                         · {a.role}
                       </span>
                     </button>
@@ -215,7 +245,7 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
             <p className="text-sm text-muted-foreground leading-relaxed">
               {t(
                 "لم أجد تعيينًا نافذًا لك في لجنة بعد. يمكنني أن أشرح لك بواباتك، أو كيف تُنشئ بوابة منظمتك.",
-                "I found no active committee appointment for you yet. I can explain your portals, or how to create your organization's portal."
+                "I found no active committee appointment for you yet. I can explain your portals, or how to create your organization's portal.",
               )}
             </p>
           )}
@@ -227,7 +257,7 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
             </Button>
             <Button onClick={listen} variant="outline" className="gap-2">
               <Volume2 className="w-4 h-4" />
-              {t("استمع إلى موجزي", "Play my briefing")}
+              {t("اطلب موجزي", "Request my brief")}
             </Button>
             {selected && (
               <>
@@ -246,7 +276,12 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
                 >
                   <CalendarDays className="w-4 h-4" />
                   {t("الاجتماعات", "Meetings")}
-                  <ArrowLeft className={cn("w-3.5 h-3.5", lang === "ar" ? "" : "rotate-180")} />
+                  <ArrowLeft
+                    className={cn(
+                      "w-3.5 h-3.5",
+                      lang === "ar" ? "" : "rotate-180",
+                    )}
+                  />
                 </Button>
               </>
             )}
@@ -254,8 +289,8 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
 
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             {t(
-              "لن أفتح الميكروفون من تلقاء نفسي، ولن أُرسل شيئًا دون طلبك. كل ما أقوله يعود إلى سجل تستطيع فتحه.",
-              "I never open the microphone on my own, and I send nothing without your request. Everything I say points back to a record you can open."
+              "باختيار «تحدّث مع أمين» تسمح بمعالجة الصوت وموجز اللجنة عبر خدمة Base44 باستخدام رصيد المنصة. استخدم الكتابة للمعلومات الحساسة.",
+              "Talk to Ameen starts a Base44 call using workspace credits and processes your audio and scoped brief. Type sensitive matters.",
             )}
           </p>
         </div>
@@ -265,12 +300,19 @@ export default function AmeenWelcome({ name, capacity, organization, appointment
         <motion.div
           aria-hidden="true"
           className="fixed z-[70] pointer-events-none"
-          initial={travel.from}
+          initial={{
+            ...travel.from,
+            width: 60,
+            height: 60,
+            scale: 2,
+            left: travel.from.left + 30,
+            top: travel.from.top + 30,
+          }}
           animate={travel.to}
           transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
           onAnimationComplete={finishTravel}
         >
-          <AmeenEmblem size={56} tone="solid" className="w-full h-full" />
+          <Seal small />
         </motion.div>
       )}
     </section>

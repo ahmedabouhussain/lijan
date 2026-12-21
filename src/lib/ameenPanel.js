@@ -31,23 +31,21 @@ export function subscribeAmeenOpen(listener) {
 }
 
 export function useAmeenOpen() {
-  const value = useSyncExternalStore(subscribeAmeenOpen, getAmeenOpen, () => false);
+  const value = useSyncExternalStore(
+    subscribeAmeenOpen,
+    getAmeenOpen,
+    () => false,
+  );
   return [value, setAmeenOpen];
 }
 
-// ── A spoken invitation ──────────────────────────────────────────────────────────────────
-// "تحدّث مع أمين" is a single gesture: the reader pressed the microphone's intent, so the
-// panel starts listening on that same chain instead of asking for a second press. The request
-// is consumed exactly once — never replayed on a later open.
-let listenRequest = false;
-
-export function requestAmeenListening() {
-  listenRequest = true;
-  setAmeenOpen(true);
+let invitation = null;
+export function requestAmeenListening(path, kind) {
+  invitation = { path: decodeURI(path), kind, until: Date.now() + 15000 };
 }
-
-export function takeAmeenListening() {
-  if (!listenRequest) return false;
-  listenRequest = false;
-  return true;
+export function takeAmeenListening(path) {
+  if (!invitation || invitation.path !== decodeURI(path)) return null;
+  const request = invitation;
+  invitation = null;
+  return request.until > Date.now() ? request.kind : null;
 }
