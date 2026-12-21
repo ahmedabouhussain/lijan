@@ -86,6 +86,8 @@ export default function useAmeenVoiceInput({ lang = "ar", onFinal } = {}) {
     recognition.onerror = (event) => {
       const code = event?.error || "error";
       const denied = code === "not-allowed" || code === "service-not-allowed";
+      // A failed turn never submits a fragment: some engines still fire `end` after `error`.
+      dispatchedRef.current = true;
       teardown();
       interimRef.current = "";
       setInterim("");
