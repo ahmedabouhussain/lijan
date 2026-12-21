@@ -26,7 +26,7 @@ export default function AmeenLauncher() {
   if (EXTERNAL_TOKEN_ROUTES.some((p) => location.pathname.startsWith(p))) return null;
 
   return (
-    <div className="fixed bottom-20 lg:bottom-5 end-3 lg:end-5 z-40 print:hidden">
+    <div data-ameen-dock className="fixed bottom-20 lg:bottom-5 end-3 lg:end-5 z-40 print:hidden">
       <AgentChatPanel variant="floating" host />
     </div>
   );

@@ -13,7 +13,7 @@ import { nameOf } from "@/lib/l10n";
 import { stripAmeenDirective, isAmeenReloadMessage, detectLanguage } from "@/lib/ameenLocale";
 import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
-import { useAmeenOpen } from "@/lib/ameenPanel";
+import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -329,6 +329,14 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   useEffect(() => {
     if (!open) stopVoice();
   }, [open, stopVoice]);
+
+  // A spoken invitation ("تحدّث مع أمين") is honoured once, on the gesture chain that opened
+  // the panel: the reader never has to press the microphone a second time.
+  useEffect(() => {
+    if (!host || !open) return;
+    if (!takeAmeenListening()) return;
+    if (voiceInput.supported && !voiceInput.listening) voiceInput.start();
+  }, [host, open, voiceInput.supported, voiceInput.listening, voiceInput.start]);
 
   const disabled = !isActive || accessDenied || verifyFailed || sending || loading || !conversation || conversation.metadata?.scope !== scopeKey;
 
