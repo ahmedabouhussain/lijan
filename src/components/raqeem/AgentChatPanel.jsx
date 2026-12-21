@@ -218,7 +218,7 @@ export default function AgentChatPanel({
     }
   }, [open, live.on]);
   useEffect(() => {
-    if (!host || !open) return;
+    if (!host || !open || !ready) return;
     const request = takeAmeenListening(location.pathname);
     if (request === "call") setWantVoice(true);
     if (request === "brief")
@@ -230,6 +230,7 @@ export default function AgentChatPanel({
   }, [host, open, location.pathname, ready]);
   useEffect(() => {
     if (!open || accessDenied || verifyFailed) {
+      if(host)takeAmeenListening(location.pathname);
       setWantVoice(false);
       return;
     }
@@ -483,7 +484,7 @@ export default function AgentChatPanel({
         org_ref: route?.orgRef || null,
         committee_ref: route?.committeeRef || null,
         context_key: contextKey,
-        question: "",
+        question: "Consultation",
         demo_mode: isDemo,
         demo_persona_key: demoPersonaKey,
         language: lang,
