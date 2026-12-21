@@ -15,6 +15,7 @@ import {
   Mic,
   MicOff,
   FileText,
+  MessageSquare,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import LiveBar, { Seal } from "@/components/ameen/LiveBar";
@@ -692,7 +693,7 @@ export default function AgentChatPanel({
           {committee?.id && (
             <button
               onClick={() => setMinutesOpen(true)}
-              className="flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
+              className="hidden sm:flex w-8 h-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/20 transition-colors"
               aria-label={t("مسودة المحضر الحي", "Live minutes draft")}
               title={t("مسودة المحضر الحي", "Live minutes draft")}
             >
@@ -761,6 +762,25 @@ export default function AgentChatPanel({
             </p>
           )}
         </div>
+
+        {/* Phone: one surface, two tabs — the conversation and the live document. The thread stays
+            mounted under the document, so each keeps its own reading position. */}
+        {committee?.id && !live.on && (
+          <div className="sm:hidden flex items-center gap-1 px-3 py-2 bg-card border-b border-border shrink-0">
+            <span className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-primary px-3 py-1.5 text-xs font-semibold">
+              <MessageSquare className="w-3.5 h-3.5" />
+              {t("المحادثة", "Conversation")}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMinutesOpen(true)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              {t("المستند", "Document")}
+            </button>
+          </div>
+        )}
 
         {live.on ? (
           <div
@@ -865,7 +885,7 @@ export default function AgentChatPanel({
                 </div>
               ) : (
                 <>
-                  {scopeNotice && messages.length === 0 && (
+                  {scopeNotice && displayMessages.length === 0 && (
                     <div className="rounded-lg border border-accent/30 bg-accent/5 px-3 py-2.5 text-xs text-foreground leading-relaxed">
                       {t("تم الانتقال إلى", "Switched to")} {scopeNotice}.{" "}
                       {t(
@@ -875,7 +895,7 @@ export default function AgentChatPanel({
                     </div>
                   )}
 
-                  {messages.length === 0 ? (
+                  {displayMessages.length === 0 ? (
                     <div className="py-8 space-y-5">
                       <div className="text-center space-y-1.5">
                         <AmeenEmblem
