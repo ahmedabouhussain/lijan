@@ -58,6 +58,7 @@ export function rankedVoices(lang) {
 export default function useAmeenSpeech() {
   const supported = typeof window !== "undefined" && !!window.speechSynthesis;
   const [speaking, setSpeaking] = useState(false),
+    [paused, setPaused] = useState(false),
     [error, setError] = useState(false);
   const [voices, refresh] = useState([]),
     run = useRef(0),
@@ -71,8 +72,23 @@ export default function useAmeenSpeech() {
       window.speechSynthesis.cancel();
     }
     setSpeaking(false);
+    setPaused(false);
     setError(false);
   }, []);
+  // A real pause of the utterance in flight — not a restart dressed up as one. The queued
+  // chunks simply wait, because `onend` never fires while the engine is paused.
+  const pause = useCallback(() => {
+    if (!supported) return false;
+    window.speechSynthesis.pause();
+    setPaused(true);
+    return true;
+  }, [supported]);
+  const resume = useCallback(() => {
+    if (!supported) return false;
+    window.speechSynthesis.resume();
+    setPaused(false);
+    return true;
+  }, [supported]);
   useEffect(() => {
     if (!supported) return;
     const sync = () => refresh([...rankedVoices("ar"), ...rankedVoices("en")]);
@@ -152,7 +168,7 @@ export default function useAmeenSpeech() {
     [stop, supported],
   );
   return useMemo(
-    () => ({ supported, speaking, error, voices, stop, speak }),
-    [supported, speaking, error, voices, stop, speak],
+    () => ({ supported, speaking, paused, error, voices, stop, speak, pause, resume }),
+    [supported, speaking, paused, error, voices, stop, speak, pause, resume],
   );
 }

@@ -33,6 +33,7 @@ import {
 import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
 import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
+import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -460,8 +461,27 @@ export default function AgentChatPanel({
     displayMessages,
     chosen,
   ]);
+  // Local playback: acts on the audio already in hand, never on the server. A command that
+  // arrives while nothing is being read is still not a search — it is acknowledged and dropped.
+  const runPlayback = (action) => {
+    const reply = lastReplyText;
+    if (action === "stop") return speech.stop();
+    if (action === "pause") return speech.pause();
+    if (action === "resume") return speech.resume();
+    if (!reply || !speech.supported) return;
+    if (action === "repeat" || action === "full") speech.speak(reply, lang, chosen);
+    else if (action === "summary") speech.speak(spokenSummary(reply), lang, chosen);
+  };
+
   const send = async (text) => {
     const content = (text ?? input).trim();
+    // A playback command is answered locally — before any guard, any thread and any server call.
+    const playback = classifyPlaybackCommand(content);
+    if (playback) {
+      setInput("");
+      runPlayback(playback.action);
+      return;
+    }
     if (
       !ready ||
       live.on ||
