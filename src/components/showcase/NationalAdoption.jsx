@@ -1,62 +1,55 @@
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
-
-const PATHWAY = [
-  { ar: 'تجربة تنفيذية محكومة', en: 'Controlled Executive Demonstration' },
-  { ar: 'مشروع تجريبي للجنة واحدة', en: 'Single-Committee Pilot' },
-  { ar: 'توسيع متعدد اللجان والجهات', en: 'Multi-Committee and Multi-Entity Expansion' },
-  { ar: 'قدرة وطنية مستدامة', en: 'Sustainable National Capability' },
-];
-
-const FIELDS = [
-  'اللجنة التجريبية', 'مسارات العمل المشمولة', 'الجهات المشاركة', 'الاجتماعات المغطاة',
-  'عدد المبادرات', 'آليات الأدلة', 'آليات القرار', 'متطلبات إقامة البيانات',
-  'المتطلبات الأمنية', 'معايير القبول', 'خط الأساس للقياس', 'راعي المشروع التجريبي', 'مجلس حوكمة المشروع التجريبي',
-];
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/lib/LanguageContext";
+import { PILOT_FIELDS, PILOT_PATHWAY } from "./pilotDraftFields";
+import PilotDraftPreview from "./PilotDraftPreview";
 
 export default function NationalAdoption() {
+  const { lang, t } = useLanguage();
+  const isAr = lang === "ar";
   const [draft, setDraft] = useState({});
-  const [created, setCreated] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+
+  const setField = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
 
   return (
-    <div className="space-y-5" dir="rtl">
-      <h2 className="text-lg font-bold">من لجنة واحدة إلى قدرة وطنية لإدارة اللجان</h2>
-      <p className="text-xs text-muted-foreground">متاح للمؤسس أو مستخدمي العرض التنفيذي المصرح لهم فقط.</p>
+    <div className="space-y-5" dir={isAr ? "rtl" : "ltr"}>
+      <h2 className="text-lg font-bold">
+        {t("من لجنة واحدة إلى قدرة وطنية لإدارة اللجان", "From one committee to a national committee-management capability")}
+      </h2>
+      <p className="text-xs text-muted-foreground">
+        {t("متاح للمؤسس أو مستخدمي العرض التنفيذي المصرح لهم فقط. المسار أدناه مقترح وليس التزامًا.", "Available to the founder or authorized executive-demonstration users only. The pathway below is a proposal, not a commitment.")}
+      </p>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        {PATHWAY.map((p, i) => (
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        {PILOT_PATHWAY.map((p, i) => (
           <div key={p.en} className="raqeem-card p-3 text-center">
             <p className="text-xs text-muted-foreground">{i + 1}</p>
-            <p className="text-sm font-medium mt-1">{p.ar}</p>
-            <p className="text-[11px] text-muted-foreground">{p.en}</p>
+            <p className="mt-1 text-sm font-medium">{isAr ? p.ar : p.en}</p>
           </div>
         ))}
       </div>
 
       <div className="raqeem-card p-4 space-y-3">
-        <p className="text-sm font-semibold">تعريف المشروع التجريبي (قابل للتعديل)</p>
-        <div className="grid md:grid-cols-2 gap-2">
-          {FIELDS.map((f) => (
-            <Input
-              key={f}
-              placeholder={f}
-              value={draft[f] || ''}
-              onChange={(e) => setDraft((d) => ({ ...d, [f]: e.target.value }))}
-            />
-          ))}
+        <p className="text-sm font-semibold">{t("تعريف التجربة المؤسسية (قابل للتعديل)", "Institutional pilot definition (editable)")}</p>
+        <div className="grid gap-2 md:grid-cols-2">
+          {PILOT_FIELDS.map((f) => {
+            const label = isAr ? f.ar : f.en;
+            return f.long ? (
+              <Textarea key={f.key} className="md:col-span-2" rows={3} aria-label={label} placeholder={label} value={draft[f.key] || ""} onChange={(e) => setField(f.key, e.target.value)} />
+            ) : (
+              <Input key={f.key} aria-label={label} placeholder={label} value={draft[f.key] || ""} onChange={(e) => setField(f.key, e.target.value)} />
+            );
+          })}
         </div>
-        <Textarea placeholder="معايير القبول — تفاصيل إضافية" rows={3} />
-        <Button onClick={() => setCreated(true)}>
-          تصميم مشروع تجريبي محكوم بالتعاون مع بنك قطر للتنمية والجهات الوطنية المعنية
+        <Button onClick={() => setPreviewing(true)}>
+          {t("معاينة مسودة التجربة المؤسسية", "Preview Institutional Pilot Draft")}
         </Button>
-        {created && (
-          <p className="text-xs text-emerald-700">
-            تم إنشاء مسودة مقترح فقط — لم يُرسَل أو يُنشَر أو يُعتمَد أي شيء. يتطلب تأكيداً صريحاً من المؤسس للمتابعة.
-          </p>
-        )}
       </div>
+
+      {previewing && <PilotDraftPreview draft={draft} isAr={isAr} t={t} onClose={() => setPreviewing(false)} />}
     </div>
   );
 }

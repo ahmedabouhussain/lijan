@@ -34,48 +34,50 @@ export const CLASSIFICATION_LABELS = {
   highly_restricted: { ar: "سري للغاية", en: "Highly Restricted" },
 };
 
-// Verified release indicators — Arabic figures stay Latin per the institutional standard.
+// Counts shown in the summary come from the release record itself.
 export const SUMMARY_INDICATORS = [
   { key: "total_files", ar: "إجمالي الملفات في الحزمة", en: "Total packaged files" },
   { key: "word_documents", ar: "وثائق Word قابلة للتحرير", en: "Editable Word documents" },
-  { key: "pdf_documents", ar: "وثائق PDF للأرشفة", en: "Archival PDF documents" },
+  { key: "pdf_documents", ar: "وثائق PDF", en: "PDF documents" },
   { key: "presentations", ar: "عروض تنفيذية", en: "Executive presentations" },
   { key: "workbooks", ar: "مصنفات تشغيلية", en: "Operational workbooks" },
-  { flag: "editions", ar: "نسختان مستقلتان: العربية والإنجليزية", en: "Arabic and English editions" },
-  { flag: "pdfa", ar: "توافق الأرشفة PDF/A-2B", en: "PDF/A-2B archival compliance" },
-  { flag: "searchable", ar: "نص عربي قابل للبحث والتحديد", en: "Searchable and selectable Arabic text" },
-  { flag: "fonts", ar: "خطوط مضمَّنة في الوثائق", en: "Embedded fonts" },
-  { flag: "qa", ar: "تقرير ضمان الجودة مرفق بالحزمة", en: "Quality assurance report included" },
+  { key: "editions", ar: "إصدارات اللغة", en: "Language editions" },
 ];
 
-// Quality and compliance panel — statements confirmed by the pack's own quality assurance report.
-export const QUALITY_POINTS = [
-  {
-    ar: "طُبِّق معيار الخط العربي: Noto Naskh Arabic بوزن Regular 400 و Bold 700.",
-    en: "Arabic typography standard applied: Noto Naskh Arabic, Regular 400 and Bold 700.",
-  },
-  {
-    ar: "الخطوط مضمَّنة في ملفات Word والعروض والملفات المصدَّرة كـ PDF.",
-    en: "Fonts embedded in the Word files, presentations, and exported PDFs.",
-  },
-  {
-    ar: "تتضمن الحزمة وثائق PDF/A-2B معتمدة للأرشفة.",
-    en: "PDF/A-2B archival documents are included in the pack.",
-  },
-  {
-    ar: "نصوص ملفات PDF قابلة للبحث والتحديد.",
-    en: "PDF text is searchable and selectable.",
-  },
-  {
-    ar: "روجعت جودة الشعارات وتخطيط الصفحات والجداول.",
-    en: "Logo, layout, and table quality reviewed.",
-  },
-  {
-    ar: "تم التحقق من الاتجاه العربي (RTL) والاتجاه الإنجليزي (LTR).",
-    en: "Arabic (RTL) and English (LTR) direction verified.",
-  },
-  {
-    ar: "تقرير ضمان الجودة مرفق داخل الحزمة.",
-    en: "Quality assurance report included in the pack.",
-  },
+// Quality indicators are DEFINITIONS only. Their status comes from the release's own
+// verification evidence (release.quality_verification); with no evidence they read "unverified".
+export const QUALITY_INDICATORS = [
+  { key: "arabic_font", ar: "خط Noto Naskh Arabic بوزني 400 و700", en: "Noto Naskh Arabic, weights 400 and 700" },
+  { key: "embedded_fonts", ar: "تضمين الخطوط في الملفات", en: "Fonts embedded in files" },
+  { key: "pdfa", ar: "توافق الأرشفة PDF/A-2B (بمدقق مستقل)", en: "PDF/A-2B conformance (independent validator)" },
+  { key: "searchable_text", ar: "نص PDF قابل للبحث والتحديد", en: "Searchable, selectable PDF text" },
+  { key: "logo_layout", ar: "موضع الشعارين ورقم الصفحة", en: "Logo and page-number placement" },
+  { key: "direction", ar: "الاتجاه العربي RTL والإنجليزي LTR", en: "Arabic RTL and English LTR direction" },
+  { key: "language_parity", ar: "تكافؤ اللغتين في المعنى والتغطية", en: "Arabic–English parity of meaning and coverage" },
+  { key: "manifest_match", ar: "مطابقة البيان للملفات الفعلية", en: "Manifest matches actual files" },
+  { key: "qa_report", ar: "تقرير ضمان الجودة مرفق", en: "Quality assurance report included" },
 ];
+
+export const VERIFICATION_STATUS = {
+  verified: { ar: "تم التحقق", en: "Verified", tone: "success" },
+  partial: { ar: "تحقق جزئي", en: "Partially verified", tone: "warning" },
+  failed: { ar: "فشل التحقق", en: "Failed", tone: "danger" },
+  unverified: { ar: "غير متحقق منه", en: "Unverified", tone: "neutral" },
+};
+
+/** Reads the evidence recorded on the release; anything absent or malformed stays unverified. */
+export function readVerification(release) {
+  let rows = [];
+  try {
+    const parsed = JSON.parse(release?.quality_verification || "[]");
+    if (Array.isArray(parsed)) rows = parsed;
+  } catch {
+    rows = [];
+  }
+  const byKey = new Map(rows.map((r) => [r?.key, r]));
+  return QUALITY_INDICATORS.map((def) => {
+    const row = byKey.get(def.key);
+    const status = row && VERIFICATION_STATUS[row.status] ? row.status : "unverified";
+    return { ...def, status, evidence: status === "unverified" ? null : row };
+  });
+}

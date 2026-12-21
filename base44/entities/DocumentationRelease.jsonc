@@ -112,6 +112,10 @@
       "type": "number",
       "title": "Language Editions"
     },
+    "quality_verification": {
+      "type": "string",
+      "title": "Quality Verification Evidence (JSON array: key, status, method, verified_release, verified_on, file_count, evidence_ref, exception, reviewer). A missing entry is shown as unverified."
+    },
     "owner": {
       "type": "string",
       "title": "Owning Office"
