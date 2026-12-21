@@ -1,0 +1,20 @@
+doc_id,title_ar,title_en,language,format,version,path,status,evidence_status,classification,acceptance_authority
+DOC-01,الفهرس المؤسسي الرئيسي وحوكمة الوثائق,Institutional Master Index and Document Governance,ar,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-01_Institutional_Master_Index_AR.md,candidate,PARTIALLY VERIFIED,confidential,Release Owner
+DOC-01,الفهرس المؤسسي الرئيسي وحوكمة الوثائق,Institutional Master Index and Document Governance,en,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-01_Institutional_Master_Index_EN.md,candidate,PARTIALLY VERIFIED,confidential,Release Owner
+DOC-02,الملف التنفيذي للمنصة,Executive Platform Dossier,ar,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-02_Executive_Platform_Dossier_AR.md,candidate,PARTIALLY VERIFIED,confidential,Institutional sponsor
+DOC-02,الملف التنفيذي للمنصة,Executive Platform Dossier,en,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-02_Executive_Platform_Dossier_EN.md,candidate,PARTIALLY VERIFIED,confidential,Institutional sponsor
+DOC-03,إطار القيمة العامة والمؤشرات والأثر,Public Value KPI and Impact Framework,ar,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-03_Public_Value_KPI_Impact_AR.md,candidate,PARTIALLY VERIFIED,confidential,Acceptance Owner
+DOC-03,إطار القيمة العامة والمؤشرات والأثر,Public Value KPI and Impact Framework,en,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-03_Public_Value_KPI_Impact_EN.md,candidate,PARTIALLY VERIFIED,confidential,Acceptance Owner
+DOC-04,سيناريو العرض التنفيذي وملاحظات المتحدث,Executive Demo Storyline and Speaker Notes,ar,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-04_Executive_Demo_Storyline_AR.md,candidate,PARTIALLY VERIFIED,confidential,Release Owner
+DOC-04,سيناريو العرض التنفيذي وملاحظات المتحدث,Executive Demo Storyline and Speaker Notes,en,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-04_Executive_Demo_Storyline_EN.md,candidate,PARTIALLY VERIFIED,confidential,Release Owner
+DOC-05,العرض التنفيذي (18 شريحة),Executive Presentation (18 slides),ar,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-05_Executive_Presentation_AR.md,candidate,DOCUMENTED ONLY,confidential,Institutional sponsor
+DOC-05,العرض التنفيذي (18 شريحة),Executive Presentation (18 slides),en,md,1.2-RC,src/docs/release_candidate_1_2/docs/DOC-05_Executive_Presentation_EN.md,candidate,DOCUMENTED ONLY,confidential,Institutional sponsor
+DOC-06,كتالوج القدرات المؤسسية,Institutional Capability Catalogue,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Technology Director
+DOC-07,نموذج التشغيل والحوكمة,Operating Model and Governance,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Committee Chair
+DOC-08,دليل المستخدم حسب الدور,Role-Based User Guide,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Operations Manager
+DOC-09,دليل تشغيل وإدارة النظام,System Administration and Operations Runbook,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Technology Director
+DOC-10,البنية التقنية ودليل التكامل,Technical Architecture and Integration Guide,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Technology Director
+DOC-11,الأمن والخصوصية وحوكمة البيانات,Security Privacy and Data Governance,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Data Protection Officer
+DOC-12,خطة التنفيذ والتبني والتدريب,Implementation Adoption and Training Plan,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Institutional sponsor
+DOC-13,الدعم والخدمة واستمرارية الأعمال,Support Service and Business Continuity,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Operations Manager
+DOC-14,القوالب التشغيلية وقوائم التحقق ومصنف القبول,Operational Templates Checklists and Acceptance Workbook,ar,md,1.2-RC,NOT GENERATED,planned,NOT GENERATED,confidential,Acceptance Owner
