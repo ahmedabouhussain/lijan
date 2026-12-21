@@ -166,7 +166,7 @@ export default function LiveBar({ live, start, ready, readAloud }) {
                   {live.muted ? <MicOff /> : <Mic />}
                   {live.muted ? t("تفعيل", "Unmute") : t("كتم", "Mute")}
                 </button>
-                <button onClick={live.output}>
+                <button onClick={live.toggleOutput}>
                   {live.quiet || live.blocked ? <VolumeX /> : <Volume2 />}
                   {live.blocked ? t("تشغيل", "Play") : t("السماعة", "Speaker")}
                 </button>

@@ -282,5 +282,5 @@ export default function useAmeenLive(key, payload) {
       if (current.current === s) set((v) => ({ ...v, blocked: true }));
     }
   };
-  return { ...state, on: state.phase !== "idle", start, stop, mute, output };
+  return { ...state, on: state.phase !== "idle", start, stop, mute, toggleOutput: output };
 }
