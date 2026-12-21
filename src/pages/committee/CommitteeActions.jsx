@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useCommittee } from "@/lib/CommitteeContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { usePageConfig } from "@/hooks/usePageConfig";
+import { useCommitteeAdmin } from "@/hooks/useCommitteeAdmin";
 import { base44 } from "@/api/base44Client";
 import StatusBadge from "@/components/raqeem/StatusBadge";
 import AuthorityLens from "@/components/raqeem/AuthorityLens";
@@ -19,6 +20,9 @@ export default function CommitteeActions() {
   const { data, reload } = useCommittee();
   const { t, lang } = useLanguage();
   const { getTitle, getDescription } = usePageConfig("actions");
+  // The execution-extract links are issued under `action.admin`: a reader without that
+  // capability must never mount the panel, because its read is refused (403) for every action.
+  const { canManageExecution } = useCommitteeAdmin();
   const [updating, setUpdating] = useState(null);
   const [closeModal, setCloseModal] = useState(null);
 
@@ -125,7 +129,9 @@ export default function CommitteeActions() {
                 {/* The executing party receives ONE obligation through its own link — never the
                     committee register. Issuing, revoking and answering all go through governed
                     commands; the panel writes nothing from the browser. */}
-                {!is_oversight && !is_recused && <ActionExtractPanel action={a} onChanged={reload} />}
+                {canManageExecution && !is_oversight && !is_recused && (
+                  <ActionExtractPanel action={a} onChanged={reload} />
+                )}
 
                 {/* Update controls */}
                 {!is_oversight && !is_recused && (
