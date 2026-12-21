@@ -8,7 +8,7 @@
   "redirects": 16,
   "layout_routes": 2,
   "total": 103,
-  "unresolved_source": 1
+  "unresolved_source": 0
  },
  "rows": [
   {
@@ -932,7 +932,7 @@
   {
    "path": "*",
    "element": "PageNotFound",
-   "source_file": null,
+   "source_file": "src/lib/PageNotFound.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",

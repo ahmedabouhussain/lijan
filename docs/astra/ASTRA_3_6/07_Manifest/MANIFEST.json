@@ -1,0 +1,18 @@
+{
+ "generated_at": "2026-12-21T10:41+03:00",
+ "algorithm": "sha256",
+ "file_count": 881,
+ "bytes": 7983635,
+ "repo_digest": "08cba1efd67b90504a5c4eb4c7d6295f9dd454163f181ccfe8530287de10bf2d",
+ "digest_method": "sha256 of the sorted 'hash  path' lines",
+ "note": "This manifest does not include itself (it is written after the walk). Add 2 to file_count for the manifest pair.",
+ "per_directory": {},
+ "per_directory_counts": {
+  "(root)": 14,
+  "base44": 412,
+  "docs": 30,
+  "public": 9,
+  "scripts": 4,
+  "src": 412
+ }
+}
