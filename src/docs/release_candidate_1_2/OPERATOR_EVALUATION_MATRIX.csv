@@ -1,0 +1,7 @@
+criterion_en,criterion_ar,proposed_weight_pct,candidate_A_score,candidate_B_score,candidate_C_score,candidate_D_score,score_basis,status
+Application operations and support,تشغيل التطبيق والدعم,30,,,,,No evidence gathered,UNSCORED
+Data governance and information controls,حوكمة البيانات وضوابط المعلومات,25,,,,,No evidence gathered,UNSCORED
+Integration capability,القدرة على التكامل,20,,,,,No evidence gathered,UNSCORED
+Commercial and operating cost,التكلفة التجارية والتشغيلية,15,,,,,No evidence gathered,UNSCORED
+Exit portability and continuity,الخروج وقابلية النقل والاستمرارية,10,,,,,No evidence gathered,UNSCORED
+TOTAL,المجموع,=SUM(C2:C6),,,,,Weights are proposed; no candidate has been scored; candidates are exploratory and unconfirmed,NOT SCORED
