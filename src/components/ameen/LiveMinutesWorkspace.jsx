@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/LanguageContext";
-import { sourceBadge } from "@/lib/ameenResponseContract";
+import { sourceBadge, withDisclosure } from "@/lib/ameenResponseContract";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
@@ -61,6 +61,7 @@ export default function LiveMinutesWorkspace({
   const [command, setCommand] = useState("");
   const [editing, setEditing] = useState(null);
   const [showVersions, setShowVersions] = useState(false);
+  const [insight, setInsight] = useState(null);
 
   const title = useCallback(
     (key) => {
@@ -198,6 +199,60 @@ export default function LiveMinutesWorkspace({
       }
     } catch {
       setError(t("تعذّر استعادة النسخة.", "The revision could not be restored."));
+    }
+  };
+
+  // «ماذا ينقص؟» — the gaps named, never filled by guessing.
+  const showMissing = () => {
+    const gaps = sections.filter((s) => s.state === "pending" || !String(s.body || "").trim());
+    setInsight(
+      gaps.length
+        ? `${t("ينقص:", "Missing:")} ${gaps.map((s) => title(s.key)).join(" · ")}`
+        : t("كل الأقسام لها مصدر مسجّل.", "Every section has a recorded source.")
+    );
+  };
+
+  // «قارن بالمحضر السابق» — the previous minute of this committee, named as it stands.
+  const comparePrevious = async () => {
+    try {
+      const page = await base44.entities.MeetingMinutes.filter(
+        { committee_id: committeeId },
+        { sort: "-created_date", limit: 1 }
+      );
+      const rows = Array.isArray(page) ? page : page?.items || [];
+      const prev = rows[0];
+      if (!prev) {
+        setInsight(t("لا يوجد محضر سابق لهذه اللجنة.", "This committee has no previous minutes."));
+        return;
+      }
+      const label =
+        prev.minutes_number ||
+        prev.title_ar ||
+        prev.title ||
+        t("محضر سابق", "Previous minutes");
+      const when = prev.approved_date || prev.issued_date || prev.created_date;
+      setInsight(
+        `${t("المحضر السابق", "Previous minutes")}: ${label}${
+          when ? ` · ${new Date(when).toLocaleDateString(lang === "ar" ? "ar-QA" : "en-GB")}` : ""
+        } · ${t("الحالة", "Status")}: ${prev.status || t("غير مسجّلة", "not recorded")}`
+      );
+    } catch {
+      setInsight(t("تعذّر الوصول إلى المحضر السابق.", "The previous minutes could not be reached."));
+    }
+  };
+
+  // «استخرج المتابعات» — the follow-up actions leave the paper only with their disclosure.
+  const extractFollowUps = async () => {
+    const body = sections.find((s) => s.key === "assignments")?.body || "";
+    if (!body.trim()) {
+      setInsight(t("لا تكليفات مسجّلة على هذا الاجتماع.", "No follow-up actions are recorded for this meeting."));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(withDisclosure(body, lang, isDemo ? "explore" : "operational"));
+      setInsight(t("نُسخت التكليفات مع إفصاح المصدر.", "Follow-up actions copied with their source disclosure."));
+    } catch {
+      setInsight(body);
     }
   };
 
@@ -435,6 +490,29 @@ export default function LiveMinutesWorkspace({
         </div>
 
         <footer className="sticky bottom-0 bg-card border-t border-border px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={showMissing}
+              className="text-[11px] px-2 py-0.5 rounded-full border border-border hover:border-primary/40 hover:bg-primary/5"
+            >
+              {t("ماذا ينقص؟", "What is missing?")}
+            </button>
+            <button
+              onClick={comparePrevious}
+              className="text-[11px] px-2 py-0.5 rounded-full border border-border hover:border-primary/40 hover:bg-primary/5"
+            >
+              {t("قارن بالمحضر السابق", "Compare with the previous minutes")}
+            </button>
+            <button
+              onClick={extractFollowUps}
+              className="text-[11px] px-2 py-0.5 rounded-full border border-border hover:border-primary/40 hover:bg-primary/5"
+            >
+              {t("استخرج المتابعات", "Extract follow-ups")}
+            </button>
+          </div>
+          {insight && (
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{insight}</p>
+          )}
           <div className="flex items-center gap-2">
             <Input
               value={command}
