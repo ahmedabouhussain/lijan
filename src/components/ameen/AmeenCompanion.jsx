@@ -1,0 +1,66 @@
+import React from "react";
+import { Mic, MessageSquare } from "lucide-react";
+import AmeenEmblem from "@/components/ameen/AmeenEmblem";
+import { Button } from "@/components/ui/button";
+import { useAmeen } from "@/lib/AmeenContext";
+import { useLanguage } from "@/lib/LanguageContext";
+import { ameenName } from "@/lib/ameenIdentity";
+import { useAmeenOpen, requestAmeenListening } from "@/lib/ameenPanel";
+import { cn } from "@/lib/utils";
+
+/**
+ * AmeenCompanion — the compact in-workspace presence.
+ *
+ * A single slim row inside the committee workspace: the same mark, the same name, the scope he
+ * is reading in right now, and two ways to reach the SAME conversation that the corner orb and
+ * the sidebar row open. It is a trigger only — it never mounts a panel, a microphone or a voice
+ * of its own, so one reader can never end up with two assistants.
+ */
+export default function AmeenCompanion({ className }) {
+  const { t, lang } = useLanguage();
+  const { contextPath, contextPathEn } = useAmeen();
+  const [, setOpen] = useAmeenOpen();
+  const name = ameenName(lang);
+  const scope = (lang === "ar" ? contextPath : contextPathEn) || "";
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-2.5 rounded-full border border-border bg-card px-2.5 py-1.5 shadow-elevation-1",
+        className
+      )}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+    >
+      <AmeenEmblem size={26} tone="solid" />
+      <div className="min-w-0 hidden sm:block">
+        <p className="text-xs font-semibold text-foreground leading-tight">{name}</p>
+        <p className="text-[11px] text-muted-foreground leading-tight truncate max-w-[220px]">
+          {scope || t("يرافقك في هذه اللجنة", "With you in this committee")}
+        </p>
+      </div>
+
+      <Button
+        size="sm"
+        variant="ghost"
+        className="gap-1.5 shrink-0"
+        onClick={() => setOpen(true)}
+        title={t(`اسأل ${name}`, `Ask ${name}`)}
+      >
+        <MessageSquare className="w-4 h-4" />
+        <span className="hidden sm:inline">{t("اسأل", "Ask")}</span>
+      </Button>
+
+      <Button
+        size="sm"
+        variant="outline"
+        className="gap-1.5 shrink-0"
+        onClick={() => requestAmeenListening()}
+        title={t(`تحدّث مع ${name}`, `Talk to ${name}`)}
+        aria-label={t(`تحدّث مع ${name}`, `Talk to ${name}`)}
+      >
+        <Mic className="w-4 h-4" />
+        <span className="hidden md:inline">{t("تحدّث", "Talk")}</span>
+      </Button>
+    </div>
+  );
+}

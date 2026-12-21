@@ -19,6 +19,7 @@ import PersonaContextPath from "@/components/demo/PersonaContextPath";
 import AppShell from "@/components/nav/AppShell";
 import ShellLoading from "@/components/nav/SidebarSkeleton";
 import ExplorationGate from "@/components/demo/ExplorationGate";
+import AmeenCompanion from "@/components/ameen/AmeenCompanion";
 
 // Role-Adaptive Navigation — admin roles see all; members/observers see only what serves
 // their role. Groups are the platform's own three areas, in a fixed order.
@@ -249,6 +250,10 @@ function CommitteeShell() {
     >
       <PageNav />
       {isDemoMode && demoPersonaKey === "DR_HAMAD_MAJEEGHEER" && <PersonaContextPath />}
+      {/* The compact companion: one slim row, the same conversation as the corner orb. */}
+      <div className="flex justify-start mb-4">
+        <AmeenCompanion />
+      </div>
       <Outlet />
     </AppShell>
   );
