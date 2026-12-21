@@ -138,6 +138,31 @@ export default function AgentChatPanel({
   const [scopeNotice, setScopeNotice] = useState(null);
   const scrollRef = useRef(null);
   const prevScopeRef = useRef(scopeKey);
+  // Smart scrolling: the reader keeps their place. New text only pulls the view when they are
+  // already at the latest message; otherwise it is offered, never forced.
+  const atBottomRef = useRef(true);
+  const lastCountRef = useRef(0);
+  const [atBottom, setAtBottom] = useState(true);
+  const [unread, setUnread] = useState(0);
+
+  const onTranscriptScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const near = distance < 80;
+    atBottomRef.current = near;
+    setAtBottom(near);
+    if (near) setUnread(0);
+  };
+
+  const jumpToLatest = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    atBottomRef.current = true;
+    setAtBottom(true);
+    setUnread(0);
+  };
 
   // ── Voice: «أمين» reads his own replies, in the language he wrote them in. ──
   const speech = useAmeenSpeech();
@@ -386,11 +411,18 @@ export default function AgentChatPanel({
   }, [ready, conversation, scopeKey]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [messages]);
+    const el = scrollRef.current;
+    if (!el) return;
+    const grew = messages.length > lastCountRef.current;
+    lastCountRef.current = messages.length;
+    // The reader's own turn always brings them back; a reply only when they are already there.
+    if (sending || atBottomRef.current) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      if (sending) setUnread(0);
+      return;
+    }
+    if (grew) setUnread((count) => count + 1);
+  }, [messages, sending]);
 
   // History is evidence: never regenerate or replace previous-language replies.
   // The server adds the active locale contract only to the next consultation.
@@ -732,6 +764,7 @@ export default function AgentChatPanel({
           <>
             <div
               ref={scrollRef}
+              onScroll={onTranscriptScroll}
               className="flex-1 min-h-24 overflow-y-auto p-4 space-y-3 bg-background"
               dir={lang === "ar" ? "rtl" : "ltr"}
             >
@@ -880,6 +913,22 @@ export default function AgentChatPanel({
                 </>
               )}
             </div>
+
+            {/* Offered, never forced: the reader is somewhere above the latest message. */}
+            {!atBottom && !live.on && (
+              <div className="relative z-10 flex justify-center -mt-11 pointer-events-none">
+                <button
+                  type="button"
+                  onClick={jumpToLatest}
+                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-medium shadow-elevation-2 hover:bg-primary-dark transition-colors"
+                >
+                  {unread > 0
+                    ? t(`${unread} جديد`, `${unread} new`)
+                    : t("الأحدث", "Latest")}
+                  <span aria-hidden="true">↓</span>
+                </button>
+              </div>
+            )}
 
             {/* ONE activity indicator per turn: the living mark writing the reply. */}
             {sending && (
