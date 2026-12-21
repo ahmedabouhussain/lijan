@@ -1,13 +1,4 @@
-// LIJAN™ — «أمين» speaks.
-//
-// The voice is the browser's own speech engine: immediate, free, and it works without a
-// network call, so a committee room with no internet still hears him. The reply is cleaned
-// of markdown first — a table read aloud as pipes and asterisks is noise, not a briefing.
-//
-// The language comes from the text itself, so an Arabic reply is spoken in Arabic even on an
-// English interface. If the device has no Arabic voice, the engine falls back to its default
-// rather than staying silent, and the panel still shows the full written reply.
-
+import { spokenForm } from "@/lib/ameenSpoken";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** Markdown → speakable prose. Tables become "cell، cell"; markers disappear. */
@@ -46,100 +37,122 @@ export function toSpokenText(markdown, lang = "ar") {
     .replace(/\s+/g, " ")
     .trim();
 
-  return text;
+  return spokenForm(text, lang);
 }
-
-/** Sentence-sized pieces: long text is queued, so it can be interrupted mid-reply. */
-function chunk(text, max = 220) {
-  const parts = text.split(/(?<=[.!?؟؛:])\s+/);
-  const out = [];
-  let current = "";
-  for (const part of parts) {
-    if (current && (current.length + part.length + 1) > max) {
-      out.push(current);
-      current = part;
-    } else {
-      current = current ? `${current} ${part}` : part;
-    }
-  }
-  if (current) out.push(current);
-  return out.filter(Boolean);
+export function rankedVoices(lang) {
+  const male =
+    /\b(Hamed|Hamdan|Salem|Moaz|Hassan|Naayf|Hamed|Shakir|Mazin|Abdullah|Taim|Omar|Tarik|Raed|Majed|Maged|David|Guy|Ryan|George|Daniel|Mark|James|Alex|Male)\b/i;
+  const score = (v) =>
+    Number(male.test(v.name)) * 100 +
+    Number(/natural|neural|premium|enhanced/i.test(v.name)) * 20 +
+    Number(/(qa|sa|ae|eg)$/i.test(v.lang)) * 8 +
+    Number(v.default);
+  return (window.speechSynthesis?.getVoices?.() || [])
+    .filter(
+      (v) =>
+        v.lang?.toLowerCase().split(/[-_]/)[0] === lang &&
+        v.localService !== false,
+    )
+    .sort((a, b) => score(b) - score(a));
 }
-
-/** Prefer a Gulf Arabic voice, then any Arabic voice, then any English voice. */
-function pickVoice(lang) {
-  const list = window.speechSynthesis?.getVoices?.() || [];
-  if (!list.length) return null;
-  if (lang === "ar") {
-    return (
-      list.find((v) => /^ar(-|_)?qa/i.test(v.lang || "")) ||
-      list.find((v) => /^ar(-|_)?sa/i.test(v.lang || "")) ||
-      list.find((v) => /^ar/i.test(v.lang || "")) ||
-      null
-    );
-  }
-  return (
-    list.find((v) => /^en(-|_)?gb/i.test(v.lang || "")) ||
-    list.find((v) => /^en/i.test(v.lang || "")) ||
-    null
-  );
-}
-
 export default function useAmeenSpeech() {
-  const supported = useMemo(
-    () => typeof window !== "undefined" && typeof window.speechSynthesis !== "undefined",
-    []
-  );
-  const [speaking, setSpeaking] = useState(false);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (supported) window.speechSynthesis.cancel();
-    };
-  }, [supported]);
-
+  const supported = typeof window !== "undefined" && !!window.speechSynthesis;
+  const [speaking, setSpeaking] = useState(false),
+    [error, setError] = useState(false);
+  const [voices, refresh] = useState([]),
+    run = useRef(0),
+    timer = useRef(),
+    utter = useRef(null);
   const stop = useCallback(() => {
-    if (!supported) return;
-    window.speechSynthesis.cancel();
-    setSpeaking(false);
-  }, [supported]);
-
-  const speak = useCallback(
-    (text, lang = "ar") => {
-      if (!supported) return false;
-      const body = toSpokenText(text, lang);
-      if (!body) return false;
-
-      // One voice at a time: a new reply replaces the one being read.
+    run.current++;
+    clearTimeout(timer.current);
+    if (utter.current) {
+      utter.current = null;
       window.speechSynthesis.cancel();
-
-      const voice = pickVoice(lang);
-      const pieces = chunk(body);
-      const done = () => {
-        if (mountedRef.current) setSpeaking(false);
-      };
-
-      pieces.forEach((piece, index) => {
-        const utterance = new SpeechSynthesisUtterance(piece);
-        utterance.lang = voice?.lang || (lang === "ar" ? "ar-SA" : "en-US");
-        if (voice) utterance.voice = voice;
-        utterance.rate = lang === "ar" ? 0.95 : 1;
-        utterance.pitch = 1;
-        if (index === pieces.length - 1) {
-          utterance.onend = done;
-          utterance.onerror = done;
+    }
+    setSpeaking(false);
+    setError(false);
+  }, []);
+  useEffect(() => {
+    if (!supported) return;
+    const sync = () => refresh([...rankedVoices("ar"), ...rankedVoices("en")]);
+    sync();
+    window.speechSynthesis.addEventListener?.("voiceschanged", sync);
+    const hide = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.speechSynthesis.removeEventListener?.("voiceschanged", sync);
+      document.removeEventListener("visibilitychange", hide);
+      stop();
+    };
+  }, [supported, stop]);
+  const speak = useCallback(
+    (text, lang = "ar", chosen = "") => {
+      stop();
+      if (!supported) return false;
+      const id = run.current,
+        body = toSpokenText(text, lang);
+      if (!body) return false;
+      const queue = [];
+      for (const phrase of body.split(/[،,]+/)) {
+        let line = "";
+        for (const word of phrase.trim().split(/\s+/)) {
+          if (line.length + word.length > 164) {
+            queue.push(line);
+            line = "";
+          }
+          line = (line + " " + word).trim();
         }
-        window.speechSynthesis.speak(utterance);
-      });
-
+        if (line) queue.push(line);
+      }
+      const next = (retry = true) => {
+        if (run.current !== id) return;
+        if (!queue.length) {
+          utter.current = null;
+          setSpeaking(false);
+          return;
+        }
+        const list = rankedVoices(lang),
+          voice = list.find((v) => v.voiceURI === chosen) || list[0];
+        if (!voice) {
+          if (retry) {
+            timer.current = setTimeout(() => next(false), 700);
+            return;
+          }
+          setSpeaking(false);
+          setError(true);
+          return;
+        }
+        const part = queue.shift(),
+          u = new SpeechSynthesisUtterance(part);
+        utter.current = u;
+        u.voice = voice;
+        u.lang = voice.lang;
+        u.rate = lang === "ar" ? 0.92 : 0.98;
+        u.pitch = 1;
+        u.onend = () => {
+          if (id === run.current)
+            timer.current = setTimeout(next, lang === "ar" ? 205 : 145);
+        };
+        u.onerror = () => {
+          if (id === run.current) {
+            setError(true);
+            setSpeaking(false);
+            utter.current = null;
+          }
+        };
+        window.speechSynthesis.speak(u);
+      };
       setSpeaking(true);
+      next();
       return true;
     },
-    [supported]
+    [stop, supported],
   );
-
-  return useMemo(() => ({ supported, speaking, speak, stop }), [supported, speaking, speak, stop]);
+  return useMemo(
+    () => ({ supported, speaking, error, voices, stop, speak }),
+    [supported, speaking, error, voices, stop, speak],
+  );
 }

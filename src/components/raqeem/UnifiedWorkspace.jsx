@@ -16,6 +16,7 @@ import { WorkspaceSkeleton } from "@/components/raqeem/LoadingSkeleton";
 import { cn } from "@/lib/utils";
 import DrHamadExperience from "@/components/demo/DrHamadExperience";
 import MyWorkInbox from "@/components/raqeem/MyWorkInbox";
+import AmeenWelcome from "@/components/ameen/AmeenWelcome";
 
 const ROLE_ICONS = {
   chair: Crown,
@@ -106,6 +107,23 @@ export default function UnifiedWorkspace() {
     ? (lang === "ar" ? effectiveActor?.data?.primary_org_ar : effectiveActor?.data?.primary_org_en)
     : (lang === "ar" ? user_profile?.primary_org_ar : user_profile?.primary_org_en);
 
+  // The reader's authorized appointments, flattened for the first minute: every entry is a
+  // committee the server returned for THIS reader, carrying its own institution and capacity.
+  const appointments = organizations.flatMap((org) => {
+    const orgRef = org.slug ? `${org.slug}--${org.public_id}` : org.public_id;
+    const orgLabel = lang === "ar" ? (org.name_ar || org.name_en) : (org.name_en || org.name_ar);
+    return (org.committees || []).map((c) => {
+      const cRef = `${c.slug || c.id}--${c.public_id || c.id}`;
+      return {
+        id: c.id,
+        label: lang === "ar" ? (c.name_ar || c.name_en) : (c.name_en || c.name_ar),
+        role: ROLE_LABELS[c.my_role]?.[lang] || c.my_role,
+        organization: orgLabel,
+        href: `/o/${orgRef}/c/${cRef}`,
+      };
+    });
+  });
+
   if (organizations.length === 0) {
     return (
       <EmptyState
@@ -157,6 +175,15 @@ export default function UnifiedWorkspace() {
           </button>
         )}
       </div>
+
+      {/* The first minute: «أمين» meets the reader before any queue, states the capacity and
+          committee they are acting in, and offers one useful next step. */}
+      <AmeenWelcome
+        name={displayName}
+        capacity={displayJobTitle}
+        organization={displayOrg}
+        appointments={appointments}
+      />
 
       {/* My Workspace — the person's own queue, above navigation: what is required of ME now. */}
       <MyWorkInbox />

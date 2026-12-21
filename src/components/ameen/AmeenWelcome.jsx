@@ -1,0 +1,278 @@
+import React, { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { Mic, Volume2, X, ArrowLeft, Gavel, ListChecks, CalendarDays } from "lucide-react";
+import AmeenEmblem from "@/components/ameen/AmeenEmblem";
+import { Button } from "@/components/ui/button";
+import { useAmeen } from "@/lib/AmeenContext";
+import { useLanguage } from "@/lib/LanguageContext";
+import { ameenName } from "@/lib/ameenIdentity";
+import { requestAmeenListening, setAmeenOpen } from "@/lib/ameenPanel";
+import { cn } from "@/lib/utils";
+
+const WELCOME_KEY = "lijan_ameen_welcomed";
+// Doha is the institutional clock: the greeting and the time are always the institution's own.
+const DOHA = "Asia/Qatar";
+
+/**
+ * AmeenWelcome — the first minute.
+ *
+ * «أمين» meets the reader once per session, before any queue: who they are, in what capacity,
+ * for which committee, and one useful next step. He never opens the microphone on his own, and
+ * he never reveals anything the server has not already authorized for this reader.
+ *
+ * On an action the emblem itself travels from here to the docked corner (one identity, one
+ * transform, no ghost), and the SAME conversation opens — the sidebar row and the corner orb
+ * lead to that same thread.
+ */
+export default function AmeenWelcome({ name, capacity, organization, appointments = [] }) {
+  const navigate = useNavigate();
+  const { t, lang } = useLanguage();
+  const { askAmeen } = useAmeen();
+  const reduceMotion = useReducedMotion();
+
+  const emblemRef = useRef(null);
+  const afterTravelRef = useRef(null);
+  const [travel, setTravel] = useState(null);
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return sessionStorage.getItem(WELCOME_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [selectedId, setSelectedId] = useState(appointments[0]?.id ?? null);
+  const selected = appointments.find((a) => a.id === selectedId) || appointments[0] || null;
+
+  const { greeting, dohaTime } = useMemo(() => {
+    let hour = 9;
+    let time = "";
+    try {
+      hour = Number(
+        new Intl.DateTimeFormat("en-GB", { timeZone: DOHA, hour: "2-digit", hour12: false }).format(new Date())
+      );
+      time = new Intl.DateTimeFormat(lang === "ar" ? "ar-QA" : "en-GB", {
+        timeZone: DOHA,
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date());
+    } catch {
+      /* an engine without a time zone table simply shows no clock */
+    }
+    return {
+      greeting: hour < 12 ? t("صباح الخير", "Good morning") : t("مساء الخير", "Good evening"),
+      dohaTime: time,
+    };
+  }, [lang, t]);
+
+  if (hidden) return null;
+
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(WELCOME_KEY, "1");
+    } catch {
+      /* private modes may refuse storage: the card simply returns next visit */
+    }
+    setHidden(true);
+  };
+
+  const briefPrompt = selected
+    ? lang === "ar"
+      ? `موجزي المختصر: ما الذي يستحق انتباهي الآن في لجنة «${selected.label}» بصفتي ${selected.role}؟ اذكر مصدرًا واحدًا، ثم خيّرني بين إجراءين.`
+      : `My short brief: what deserves my attention now in “${selected.label}” in my capacity as ${selected.role}? Name one source, then give me two actions.`
+    : lang === "ar"
+      ? "موجزي المختصر: ما الذي يستحق انتباهي الآن؟ اذكر مصدرًا واحدًا، ثم خيّرني بين إجراءين."
+      : "My short brief: what deserves my attention now? Name one source, then give me two actions.";
+
+  // One identity travelling to its docked corner: measure both ends, move one element, then
+  // hand off to the same conversation. Reduced motion opens immediately, without travel.
+  const runTravel = (after) => {
+    const src = emblemRef.current?.getBoundingClientRect();
+    const dock = document.querySelector("[data-ameen-dock]")?.getBoundingClientRect();
+    if (reduceMotion || !src || !dock) {
+      after();
+      return;
+    }
+    const size = 56;
+    afterTravelRef.current = after;
+    setTravel({
+      from: { left: src.left, top: src.top, width: src.width, height: src.height },
+      to: {
+        left: dock.left + dock.width / 2 - size / 2,
+        top: dock.top + dock.height / 2 - size / 2,
+        width: size,
+        height: size,
+      },
+    });
+  };
+
+  const finishTravel = () => {
+    setTravel(null);
+    const after = afterTravelRef.current;
+    afterTravelRef.current = null;
+    after?.();
+  };
+
+  const talk = () => runTravel(() => requestAmeenListening());
+  const listen = () =>
+    runTravel(() => {
+      askAmeen(briefPrompt);
+      setAmeenOpen(true);
+    });
+
+  return (
+    <section
+      className="raqeem-card overflow-hidden"
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      aria-labelledby="ameen-welcome-title"
+    >
+      <div className="flex flex-col md:flex-row">
+        {/* The welcoming face — the same mark that docks in the corner, at full presence. */}
+        <div className="flex items-center justify-center gap-4 md:gap-0 md:w-[196px] shrink-0 p-6 bg-primary/[0.04] border-b md:border-b-0 md:border-e border-border">
+          <div
+            ref={emblemRef}
+            className={cn("rounded-[26px] bg-card border border-border shadow-elevation-2 p-3", travel && "invisible")}
+          >
+            <AmeenEmblem size={104} tone="solid" />
+          </div>
+        </div>
+
+        <div className="flex-1 min-w-0 p-5 md:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="ameen-welcome-title" className="ui-title text-foreground">
+                {greeting}
+                {name ? `، ${name}` : ""}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                {t("أنا", "I am")} <span className="font-semibold text-foreground">{ameenName(lang)}</span>
+                {t(
+                  " — أعمل من سجلات لجان™ التي تملك صلاحية الوصول إليها فقط.",
+                  " — I work only from LIJAN™ records you are authorized to reach."
+                )}
+              </p>
+              <p className="ui-meta text-muted-foreground mt-1.5">
+                {[capacity, organization].filter(Boolean).join(" — ") ||
+                  t("بصفتك عضوًا في المنصة", "As a platform member")}
+                {dohaTime && (
+                  <>
+                    <span className="mx-1.5 text-border">·</span>
+                    {t("الدوحة", "Doha")} {dohaTime}
+                  </>
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label={t("إخفاء الترحيب", "Dismiss welcome")}
+              className="shrink-0 w-8 h-8 -mt-1 -me-1 rounded-control flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors sovereign-focus"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* The capacity is a choice, not an assumption: each appointment is a real committee
+              the server returned for this reader, with its own institution and role. */}
+          {appointments.length > 0 ? (
+            <div className="space-y-2">
+              <p className="ui-section text-foreground">
+                {t("ما يستحق انتباهك الآن", "What deserves your attention now")}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  `لديك ${appointments.length} تعيينًا نافذًا — اختر اللجنة وسأعمل في سياقها.`,
+                  `You hold ${appointments.length} active appointment${appointments.length === 1 ? "" : "s"} — choose the committee and I will work in its scope.`
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                {appointments.slice(0, 4).map((a) => {
+                  const active = selected?.id === a.id;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => setSelectedId(a.id)}
+                      aria-pressed={active}
+                      className={cn(
+                        "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs border transition-colors sovereign-focus max-w-full",
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card text-foreground border-border hover:border-primary/30"
+                      )}
+                    >
+                      <Gavel className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{a.label}</span>
+                      <span className={cn("shrink-0", active ? "opacity-80" : "text-muted-foreground")}>
+                        · {a.role}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t(
+                "لم أجد تعيينًا نافذًا لك في لجنة بعد. يمكنني أن أشرح لك بواباتك، أو كيف تُنشئ بوابة منظمتك.",
+                "I found no active committee appointment for you yet. I can explain your portals, or how to create your organization's portal."
+              )}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={talk} className="gap-2">
+              <Mic className="w-4 h-4" />
+              {t("تحدّث مع أمين", "Talk to Ameen")}
+            </Button>
+            <Button onClick={listen} variant="outline" className="gap-2">
+              <Volume2 className="w-4 h-4" />
+              {t("استمع إلى موجزي", "Play my briefing")}
+            </Button>
+            {selected && (
+              <>
+                <Button
+                  variant="ghost"
+                  className="gap-1.5 text-primary"
+                  onClick={() => navigate(`${selected.href}/actions`)}
+                >
+                  <ListChecks className="w-4 h-4" />
+                  {t("المهام المفتوحة", "Open actions")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="gap-1.5"
+                  onClick={() => navigate(`${selected.href}/meetings`)}
+                >
+                  <CalendarDays className="w-4 h-4" />
+                  {t("الاجتماعات", "Meetings")}
+                  <ArrowLeft className={cn("w-3.5 h-3.5", lang === "ar" ? "" : "rotate-180")} />
+                </Button>
+              </>
+            )}
+          </div>
+
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            {t(
+              "لن أفتح الميكروفون من تلقاء نفسي، ولن أُرسل شيئًا دون طلبك. كل ما أقوله يعود إلى سجل تستطيع فتحه.",
+              "I never open the microphone on my own, and I send nothing without your request. Everything I say points back to a record you can open."
+            )}
+          </p>
+        </div>
+      </div>
+
+      {travel && (
+        <motion.div
+          aria-hidden="true"
+          className="fixed z-[70] pointer-events-none"
+          initial={travel.from}
+          animate={travel.to}
+          transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
+          onAnimationComplete={finishTravel}
+        >
+          <AmeenEmblem size={56} tone="solid" className="w-full h-full" />
+        </motion.div>
+      )}
+    </section>
+  );
+}
