@@ -21,7 +21,10 @@ export default function AmeenCompanion({ className }) {
   const { contextPath, contextPathEn } = useAmeen();
   const [, setOpen] = useAmeenOpen();
   const name = ameenName(lang);
-  const scope = (lang === "ar" ? contextPath : contextPathEn) || "";
+  // The server states the context path as an object ({parts, role_label, …}), never as a
+  // string: it is joined here, exactly as the panel does, and never rendered as a child.
+  const path = (lang === "ar" ? contextPath : contextPathEn) || contextPath;
+  const scope = (path?.parts || []).join(lang === "ar" ? " ← " : " → ");
 
   return (
     <div
