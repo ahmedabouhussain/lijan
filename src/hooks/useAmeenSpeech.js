@@ -1,4 +1,5 @@
 import { spokenForm } from "@/lib/ameenSpoken";
+import { activeSourceMode, sourceDisclosure } from "@/lib/ameenResponseContract";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** Markdown → speakable prose. Tables become "cell، cell"; markers disappear. */
@@ -109,8 +110,18 @@ export default function useAmeenSpeech() {
       stop();
       if (!supported) return false;
       const id = run.current,
-        body = toSpokenText(text, lang);
-      if (!body) return false;
+        spoken = toSpokenText(text, lang);
+      if (!spoken) return false;
+      // A standalone voice session carries the source disclosure BEFORE its figures — the badge
+      // on screen is not visible to a listener, so the disclosure travels with the audio.
+      const disclosure = toSpokenText(
+        sourceDisclosure(activeSourceMode(), lang) || "",
+        lang,
+      );
+      const body =
+        disclosure && !spoken.includes(disclosure)
+          ? `${disclosure}. ${spoken}`
+          : spoken;
       const queue = [];
       for (const phrase of body.split(/[،,]+/)) {
         let line = "";

@@ -6,6 +6,7 @@ import { useAmeen } from "@/lib/AmeenContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeenOpen, requestAmeenListening } from "@/lib/ameenPanel";
+import { sourceBadge } from "@/lib/ameenResponseContract";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
  */
 export default function AmeenCompanion({ className }) {
   const { t, lang } = useLanguage();
-  const { contextPath, contextPathEn } = useAmeen();
+  const { contextPath, contextPathEn, isDemo } = useAmeen();
   const [, setOpen] = useAmeenOpen();
   const name = ameenName(lang);
   // The server states the context path as an object ({parts, role_label, …}), never as a
@@ -41,6 +42,14 @@ export default function AmeenCompanion({ className }) {
           {scope || t("يرافقك في هذه اللجنة", "With you in this committee")}
         </p>
       </div>
+
+      {/* The source badge is permanent, never a hint: illustrative content is named where the
+          assistant is named. */}
+      {isDemo && (
+        <span className="shrink-0 rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+          {sourceBadge("explore", lang)}
+        </span>
+      )}
 
       <Button
         size="sm"

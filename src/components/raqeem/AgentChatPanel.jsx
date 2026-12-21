@@ -31,7 +31,7 @@ import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
 import { normalizeMessages } from "@/lib/ameenMessages";
 import AmeenLivingEmblem from "@/components/ameen/AmeenLivingEmblem";
-import { sourceBadge } from "@/lib/ameenResponseContract";
+import { sourceBadge, setActiveSourceMode } from "@/lib/ameenResponseContract";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -124,6 +124,12 @@ export default function AgentChatPanel({
 
   // One identity, two data scopes: the exploration experience reads sandbox data only.
   const agentName = isDemo ? AMEEN_SANDBOX_AGENT_NAME : AMEEN_AGENT_NAME;
+
+  // The source mode of this surface is the SERVER-VERIFIED one, so copy, export and speech attach
+  // exactly the disclosure the badge shows — never a second, invented description.
+  useEffect(() => {
+    setActiveSourceMode(isDemo ? "explore" : "operational");
+  }, [isDemo]);
   const { showcaseToken, isAuthenticated } = useEffectiveActor();
   const sendLock = useRef(false);
   const [sendError, setSendError] = useState(null);
@@ -892,6 +898,7 @@ export default function AgentChatPanel({
                       <MessageBubble
                         key={m.id}
                         message={m}
+                        lang={lang}
                         speaking={speech.speaking && m === lastReply}
                         onSpeak={
                           speech.supported

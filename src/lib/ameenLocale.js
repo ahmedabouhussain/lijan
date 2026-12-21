@@ -146,12 +146,16 @@ export function isAmeenReloadMessage(content) {
   return text.startsWith(LOCALE_BLOCK_OPEN) && text.includes(RELOAD_MARKER);
 }
 
-/** Everything the reader must never see: the governing block only. */
+/**
+ * Everything the reader must never see: every governing block — the language contract AND the
+ * response contract — and nothing else.
+ */
+const ENGINE_BLOCK = /\[\[AMEEN-[A-Z_]+\]\][\s\S]*?\[\[\/AMEEN-[A-Z_]+\]\]\s*/g;
+
 export function stripAmeenDirective(content) {
   const text = String(content ?? "");
-  const end = text.indexOf(LOCALE_BLOCK_CLOSE);
-  if (!text.startsWith(LOCALE_BLOCK_OPEN) || end === -1) return text;
-  return text.slice(end + LOCALE_BLOCK_CLOSE.length).replace(/^\s+/, "");
+  if (!/^\[\[AMEEN-[A-Z_]+\]\]/.test(text)) return text;
+  return text.replace(ENGINE_BLOCK, "").replace(/^\s+/, "");
 }
 
 /**

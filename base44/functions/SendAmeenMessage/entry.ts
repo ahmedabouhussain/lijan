@@ -1,6 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { resolvePrincipal, authorizeRead, refusalBody, refusalStatus } from '../../shared/governedReadPolicy.ts';
 import { buildAmeenLanguageContract, resolveReplyLanguage } from '../../shared/ameenLanguageContract.ts';
+import {
+  buildAmeenResponsePolicy,
+  resolveSourceMode,
+  institutionalAsOf,
+} from '../../shared/ameenResponseContract.ts';
 
 // SendAmeenMessage — the ONE path a consultation takes into «أمين».
 //
@@ -154,11 +159,29 @@ export default async function (req) {
       }).catch(() => {});
     }
 
-    const content = buildAmeenLanguageContract(language, {
-      text: question,
+    // ── The source of this turn is METADATA decided here, not wording the model must type. The
+    //    exploration session is named by the server, the instant is the institution's own, and the
+    //    policy block states the rules of the answer — never the environment's name. ──
+    const sourceMode = resolveSourceMode({ principalKind: principal.kind });
+    const asOf = institutionalAsOf();
+    const policy = buildAmeenResponsePolicy(language, {
+      sourceMode,
+      classification: null,
+      asOf,
+      timezone: 'Asia/Qatar',
       scopeLabel,
-      contextLabel: meta.context_key || null,
-    }) + '\n' + question.replace(/\[\[\/?AMEEN-LOCALE\]\]/g, '');
+      readScope: meta.scope || null,
+    });
+
+    const content = [
+      buildAmeenLanguageContract(language, {
+        text: question,
+        scopeLabel,
+        contextLabel: meta.context_key || null,
+      }),
+      policy,
+      question.replace(/\[\[\/?AMEEN-[A-Z_]+\]\]/g, ''),
+    ].join('\n');
     // ── The turn is POSTED BY THE CALLER'S OWN SESSION. A conversation belongs to the identity
     //    that opened it: the platform refuses a service-role read AND write into it ("belongs to
     //    another user"), and the client a function builds from the request cannot carry an
@@ -170,6 +193,11 @@ export default async function (req) {
       language: replyLanguage,
       ui_locale: language,
       direction: replyLanguage === 'ar' ? 'rtl' : 'ltr',
+      // Source, cut-off instant and timezone travel with the turn: the interface renders the
+      // badge and every channel attaches the disclosure from this, never from the reply text.
+      source_mode: sourceMode,
+      as_of: asOf,
+      timezone: 'Asia/Qatar',
       content,
     });
   } catch (error) {

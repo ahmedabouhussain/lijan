@@ -1,16 +1,17 @@
 // LIJAN™ — the ONE response contract (client half).
 //
-// ameen-response-contract-1.0
+// ameen-response-contract-1.0.0 — mirrors base44/shared/ameenResponseContract.ts.
 //
 // The disclosure of a source is METADATA, not a sentence the engine is told to type. This module
-// is the single place that decides:
-//   • how the source mode is shown to the reader (a permanent badge, never a tooltip);
-//   • which technical phrases may never appear inside an executive narrative;
+// decides, once, for every client channel:
+//   • how the source mode is shown (a permanent badge, never a tooltip);
+//   • what travels with content that leaves the screen (copy · export · speech);
+//   • which engineering phrases may never appear inside an executive narrative;
 //   • how a legacy auto-disclosure line is removed from an older reply.
-//
-// The server half keeps the same names so both sides can be tested against one vocabulary.
 
-export const RESPONSE_CONTRACT_VERSION = "1.0";
+export const RESPONSE_CONTRACT_VERSION = "ameen-response-contract-1.0.0";
+
+export const RESPONSE_CHANNELS = ["text", "voice", "draft", "export", "clipboard"];
 
 export const SOURCE_MODES = ["explore", "operational", "unverified"];
 
@@ -21,6 +22,19 @@ export const SOURCE_BADGE = {
   operational: null,
 };
 
+/** The disclosure that travels with illustrative content when it leaves the screen. */
+export const SOURCE_DISCLOSURE = {
+  explore: {
+    ar: "وضع الاستكشاف · بيانات توضيحية — محتوى توضيحي لا يمثل سجلات فعلية.",
+    en: "Explore · Illustrative data — illustrative content, not operational records.",
+  },
+  unverified: {
+    ar: "تعذّر التحقق من مصدر هذا المحتوى.",
+    en: "The source of this content could not be verified.",
+  },
+  operational: null,
+};
+
 /** Words that belong to an engineering log, never to a reply addressed to a chair. */
 export const FORBIDDEN_IN_NARRATIVE = [
   "sandbox",
@@ -28,19 +42,59 @@ export const FORBIDDEN_IN_NARRATIVE = [
   "synthetic showcase dataset",
   "bottom line first",
   "as an ai",
+  "here is a breakdown",
   "getameensandboxdata",
   "الخلاصة أولًا",
+  "بناءً على تحليل البيانات",
   "ساند بوكس",
   "بيئة الاختبار",
 ];
 
-/** At most one suggestion is required, three is the ceiling. */
-export const MAX_FOLLOW_UPS = 3;
+/** How a claim stands against the record. */
+export const EVIDENCE_STATES = [
+  "verified",
+  "no_matching_record",
+  "incomplete",
+  "conflict",
+  "unavailable",
+  "restricted",
+];
+
+export const SUGGESTION_MIN = 1;
+export const SUGGESTION_MAX = 3;
 
 export function sourceBadge(mode, lang = "ar") {
-  const badge = SOURCE_BADGE[mode] || null;
-  if (!badge) return null;
-  return lang === "ar" ? badge.ar : badge.en;
+  const entry = SOURCE_BADGE[mode];
+  return entry ? (lang === "ar" ? entry.ar : entry.en) : null;
+}
+
+export function sourceDisclosure(mode, lang = "ar") {
+  const entry = SOURCE_DISCLOSURE[mode];
+  return entry ? (lang === "ar" ? entry.ar : entry.en) : null;
+}
+
+// ── The source mode of the surface the reader is standing in ───────────────────────────────
+// Set once by the panel from the SERVER-VERIFIED context (never from a URL or a stored flag), so
+// copy, export and speech attach the same disclosure the badge shows.
+let activeMode = "operational";
+
+export function setActiveSourceMode(mode) {
+  activeMode = SOURCE_MODES.includes(mode) ? mode : "operational";
+  return activeMode;
+}
+
+export function activeSourceMode() {
+  return activeMode;
+}
+
+/** Attach the disclosure to content leaving the screen — once, never twice. */
+export function withDisclosure(text, lang = "ar", mode = activeMode) {
+  const body = String(text ?? "").trim();
+  const line = sourceDisclosure(mode, lang);
+  if (!body || !line) return body;
+  const badge = sourceBadge(mode, lang);
+  if (badge && body.includes(badge)) return body;
+  return `${line}\n\n${body}`;
 }
 
 /** True when a reply carries engineering vocabulary it must not carry. */

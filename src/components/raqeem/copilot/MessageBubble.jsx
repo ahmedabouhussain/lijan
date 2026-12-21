@@ -1,8 +1,9 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Loader2, Volume2, Square } from "lucide-react";
+import { Loader2, Volume2, Square, Copy, Check } from "lucide-react";
 import AmeenEmblem from "@/components/ameen/AmeenEmblem";
+import { withDisclosure } from "@/lib/ameenResponseContract";
 import { useLanguage } from "@/lib/LanguageContext";
 import { hasArabicScript } from "@/lib/l10n";
 
@@ -21,8 +22,21 @@ const mdComponents = {
   td: ({ children }) => <td className="px-3 py-2 align-top leading-relaxed">{children}</td>,
 };
 
-export default function MessageBubble({ message, onSpeak = null, speaking = false }) {
+export default function MessageBubble({ message, onSpeak = null, speaking = false, lang = "ar" }) {
   const { t } = useLanguage();
+  const [copied, setCopied] = React.useState(false);
+
+  // Copy is a channel: illustrative content never leaves the screen without its disclosure.
+  const copy = async () => {
+    const body = withDisclosure(message.content, lang);
+    try {
+      await navigator.clipboard.writeText(body);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
   const isUser = message.role === "user";
   const activeTools = (message.tool_calls || []).filter((tc) => ACTIVE_STATUSES.includes(tc.status));
 
@@ -68,6 +82,19 @@ export default function MessageBubble({ message, onSpeak = null, speaking = fals
         dir={bubbleDir}
         className="max-w-[85%] rounded-2xl rounded-tl-md px-3.5 py-2.5 bg-card border border-border shadow-elevation-1 text-start"
       >
+        {message.content && (
+          <div className="flex justify-end gap-0.5">
+            <button
+              type="button"
+              onClick={copy}
+              aria-label={t("نسخ الرد", "Copy this reply")}
+              title={t("نسخ الرد", "Copy this reply")}
+              className="p-1 -mt-0.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-accent" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        )}
         {onSpeak && message.content && (
           <div className="flex justify-end">
             <button
