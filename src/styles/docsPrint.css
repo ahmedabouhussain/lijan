@@ -1,0 +1,77 @@
+/* LIJAN™ — printed documentation pack.
+   The pack is printed, signed and archived. On paper it must read as an Arabic institutional
+   document: right-aligned cells, Latin figures, a repeating header row, no interface chrome. */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1f2023 !important;
+  }
+
+  /* Interface only — filters, buttons, navigation and the floating assistant never print. */
+  [data-docs-chrome],
+  nav,
+  .lj-dock,
+  [role="navigation"] {
+    display: none !important;
+  }
+
+  .docs-manifest {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .docs-manifest table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    direction: inherit;
+  }
+
+  /* A table split across pages keeps its column headings on every page. */
+  .docs-manifest thead {
+    display: table-header-group;
+  }
+
+  .docs-manifest tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .docs-manifest th,
+  .docs-manifest td {
+    border-bottom: 1px solid #d8d2c8;
+    padding: 6px 8px;
+    text-align: start;
+    vertical-align: top;
+    color: #1f2023 !important;
+  }
+
+  .docs-manifest .docs-group-row td {
+    background: #f4f1ec !important;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  /* Figures stay Latin and tabular on paper, exactly as on screen. */
+  .docs-manifest .tabular-nums,
+  .docs-manifest [dir="ltr"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .raqeem-card {
+    box-shadow: none !important;
+  }
+}

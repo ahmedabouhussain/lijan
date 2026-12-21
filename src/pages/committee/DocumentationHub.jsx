@@ -1,11 +1,14 @@
-import React from "react";
-import { AlertCircle, CheckCircle2, Loader2, X } from "lucide-react";
+import React, { useState } from "react";
+import { AlertCircle, CheckCircle2, LayoutGrid, Loader2, Printer, Table2, X } from "lucide-react";
 import useDocumentationPack from "@/hooks/useDocumentationPack";
 import { usePageConfig } from "@/hooks/usePageConfig";
 import DocumentationPackHero from "@/components/docs/DocumentationPackHero";
 import DocumentationSummary from "@/components/docs/DocumentationSummary";
 import DocumentLibrary from "@/components/docs/DocumentLibrary";
+import DocumentationManifest from "@/components/docs/DocumentationManifest";
 import DocumentationQualityPanel from "@/components/docs/DocumentationQualityPanel";
+import { Button } from "@/components/ui/button";
+import "@/styles/docsPrint.css";
 
 function PageSkeleton({ t }) {
   return (
@@ -22,12 +25,20 @@ function PageSkeleton({ t }) {
 
 export default function DocumentationHub() {
   const pack = useDocumentationPack();
+  // The pack is read as cards and audited as a table; printing always prints the table.
+  const [view, setView] = useState("cards");
   // Title and description stay administratively editable through the committee page configuration.
   const { getTitle, getDescription } = usePageConfig("documentation");
   const { t, isAr, dir, release, loading, notice, setNotice } = pack;
   const pageLang = isAr ? "ar" : "en";
   const pageTitle = release ? getTitle(release.title_ar, release.title_en, pageLang) : null;
   const pageDescription = release ? getDescription(release.subtitle_ar, release.subtitle_en, pageLang) : null;
+
+  // Printing always prints the table: the paper that leaves the screen is the index, not the cards.
+  const printPack = () => {
+    setView("table");
+    window.setTimeout(() => window.print(), 250);
+  };
 
   return (
     <div className="space-y-6" dir={dir}>
@@ -86,29 +97,81 @@ export default function DocumentationHub() {
 
           <DocumentationSummary release={release} isAr={isAr} />
 
-          <DocumentLibrary
-            isAr={isAr}
-            t={t}
-            items={pack.items}
-            filteredItems={pack.filteredItems}
-            counts={pack.counts}
-            filters={{
-              edition: pack.edition,
-              category: pack.category,
-              format: pack.format,
-              kind: pack.kind,
-              search: pack.search,
-            }}
-            onEditionChange={pack.selectEdition}
-            onCategoryChange={pack.selectCategory}
-            onFilterChange={(name, value) => {
-              if (name === "format") pack.setFormat(value);
-              if (name === "kind") pack.setKind(value);
-              if (name === "search") pack.setSearch(value);
-            }}
-            onDownload={pack.downloadAsset}
-            busy={pack.busy}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-2" data-docs-chrome>
+            <div
+              className="flex items-center gap-1 rounded-lg bg-secondary/60 p-1"
+              role="group"
+              aria-label={t("طريقة عرض الحزمة", "Pack view")}
+            >
+              <button
+                type="button"
+                onClick={() => setView("cards")}
+                aria-pressed={view === "cards"}
+                className={
+                  view === "cards"
+                    ? "inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                    : "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+                }
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                {t("بطاقات", "Cards")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("table")}
+                aria-pressed={view === "table"}
+                className={
+                  view === "table"
+                    ? "inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                    : "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+                }
+              >
+                <Table2 className="h-3.5 w-3.5" />
+                {t("فهرس", "Index")}
+              </button>
+            </div>
+            <Button size="sm" variant="outline" onClick={printPack} className="gap-1.5">
+              <Printer className="h-3.5 w-3.5" />
+              {t("طباعة الفهرس التنفيذي", "Print the executive index")}
+            </Button>
+          </div>
+
+          {view === "table" ? (
+            <DocumentationManifest
+              items={pack.filteredItems}
+              assets={pack.assets}
+              isAr={isAr}
+              t={t}
+              release={release}
+              edition={pack.edition}
+              onDownload={pack.downloadAsset}
+              busy={pack.busy}
+            />
+          ) : (
+            <DocumentLibrary
+              isAr={isAr}
+              t={t}
+              items={pack.items}
+              filteredItems={pack.filteredItems}
+              counts={pack.counts}
+              filters={{
+                edition: pack.edition,
+                category: pack.category,
+                format: pack.format,
+                kind: pack.kind,
+                search: pack.search,
+              }}
+              onEditionChange={pack.selectEdition}
+              onCategoryChange={pack.selectCategory}
+              onFilterChange={(name, value) => {
+                if (name === "format") pack.setFormat(value);
+                if (name === "kind") pack.setKind(value);
+                if (name === "search") pack.setSearch(value);
+              }}
+              onDownload={pack.downloadAsset}
+              busy={pack.busy}
+            />
+          )}
 
           <DocumentationQualityPanel release={release} isAr={isAr} t={t} />
 
