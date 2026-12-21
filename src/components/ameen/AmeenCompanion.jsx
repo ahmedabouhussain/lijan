@@ -1,6 +1,6 @@
 import React from "react";
 import { Mic, MessageSquare } from "lucide-react";
-import AmeenEmblem from "@/components/ameen/AmeenEmblem";
+import AmeenLivingEmblem from "@/components/ameen/AmeenLivingEmblem";
 import { Button } from "@/components/ui/button";
 import { useAmeen } from "@/lib/AmeenContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -34,7 +34,7 @@ export default function AmeenCompanion({ className }) {
       )}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
-      <AmeenEmblem size={26} tone="solid" />
+      <AmeenLivingEmblem variant="compact" state="idle" lang={lang} />
       <div className="min-w-0 hidden sm:block">
         <p className="text-xs font-semibold text-foreground leading-tight">{name}</p>
         <p className="text-[11px] text-muted-foreground leading-tight truncate max-w-[220px]">

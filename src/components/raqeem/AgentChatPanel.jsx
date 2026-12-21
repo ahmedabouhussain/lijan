@@ -4,7 +4,6 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import {
   Send,
-  Loader2,
   Maximize2,
   Minimize2,
   ShieldCheck,
@@ -31,6 +30,7 @@ import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
 import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { classifyPlaybackCommand, spokenSummary } from "@/lib/ameenPlayback";
 import { normalizeMessages } from "@/lib/ameenMessages";
+import AmeenLivingEmblem from "@/components/ameen/AmeenLivingEmblem";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -801,8 +801,16 @@ export default function AgentChatPanel({
                   </Button>
                 </div>
               ) : !ready || loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                <div className="flex flex-col items-center justify-center gap-3 py-12" role="status" aria-live="polite">
+                  <AmeenLivingEmblem
+                    variant="inline"
+                    state="searching"
+                    lang={lang}
+                    label={t("أفتح سجل المحادثة…", "Opening the conversation…")}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t("أفتح سجل المحادثة…", "Opening the conversation…")}
+                  </p>
                 </div>
               ) : (
                 <>
@@ -872,6 +880,26 @@ export default function AgentChatPanel({
                 </>
               )}
             </div>
+
+            {/* ONE activity indicator per turn: the living mark writing the reply. */}
+            {sending && (
+              <div
+                className="px-3 py-2 border-t border-border/60 bg-card flex items-center gap-2.5"
+                dir="auto"
+                role="status"
+                aria-live="polite"
+              >
+                <AmeenLivingEmblem
+                  variant="compact"
+                  state="writing"
+                  lang={lang}
+                  label={t("أكتب الرد الآن…", "Writing the reply now…")}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {t("أكتب الرد الآن…", "Writing the reply now…")}
+                </span>
+              </div>
+            )}
 
             {isActive && !accessDenied && (
               <div
