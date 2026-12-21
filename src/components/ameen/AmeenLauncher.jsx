@@ -1,6 +1,5 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { useShellSidebarPresence } from "@/lib/sidebarPresence";
 import AgentChatPanel from "@/components/raqeem/AgentChatPanel";
 
 const HIDDEN_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password", "/oauth-consent"];
@@ -10,26 +9,25 @@ const HIDDEN_ROUTES = ["/login", "/register", "/forgot-password", "/reset-passwo
 const EXTERNAL_TOKEN_ROUTES = ["/guest/", "/extract/"];
 
 /**
- * AmeenLauncher — the ONE entry point for the ONE assistant.
- * Mounted once for the whole app: never duplicated per page.
+ * AmeenLauncher — the ONE host of the ONE assistant.
  *
- * «أمين» is present on EVERY surface: inside the governed shells as the sidebar row, and
- * everywhere else through this launcher. A visitor who holds no session still meets it —
- * locked, and told exactly what it needs — instead of finding the assistant absent from the page.
+ * Mounted once for the whole app, and it is the only place the panel is rendered. The sidebar
+ * row and every other entry point are triggers into the same shared state, so «أمين» stays
+ * present with the sidebar open or closed without ever opening a second surface.
+ *
+ * Placement is on the inline-END edge — opposite the sidebar, which sits on the inline start
+ * and borders it with `border-e`. That holds in both directions: right in Arabic, left in
+ * English, clear of the navigation column either way.
  */
 export default function AmeenLauncher() {
   const location = useLocation();
-  // The governed shells host «أمين» inside the shared sidebar, so the floating entry
-  // stands down while one is on screen. Outside them it stays the only entry point.
-  const hasShellSidebar = useShellSidebarPresence();
 
-  if (hasShellSidebar) return null;
   if (HIDDEN_ROUTES.some((p) => location.pathname.startsWith(p))) return null;
   if (EXTERNAL_TOKEN_ROUTES.some((p) => location.pathname.startsWith(p))) return null;
 
   return (
-    <div className="fixed bottom-20 lg:bottom-5 right-3 lg:right-5 z-40 print:hidden">
-      <AgentChatPanel variant="floating" />
+    <div className="fixed bottom-20 lg:bottom-5 end-3 lg:end-5 z-40 print:hidden">
+      <AgentChatPanel variant="floating" host />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Send, Loader2, Maximize2, Minimize2, ShieldCheck, Lock, ShieldAlert, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { Send, Loader2, Maximize2, Minimize2, ShieldCheck, Lock, ShieldAlert, RefreshCw, Volume2, VolumeX, Mic, MicOff } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AmeenEmblem from "@/components/ameen/AmeenEmblem";
 import MessageBubble from "./copilot/MessageBubble";
@@ -12,6 +12,8 @@ import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext";
 import { nameOf } from "@/lib/l10n";
 import { stripAmeenDirective, isAmeenReloadMessage, detectLanguage } from "@/lib/ameenLocale";
 import useAmeenSpeech from "@/hooks/useAmeenSpeech";
+import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
+import { useAmeenOpen } from "@/lib/ameenPanel";
 import { ameenName } from "@/lib/ameenIdentity";
 import { useAmeen } from "@/lib/AmeenContext";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
@@ -62,7 +64,7 @@ function refusalMessage(code, t) {
   }
 }
 
-export default function AgentChatPanel({ variant = "inline", buttonClassName, collapsed = false }) {
+export default function AgentChatPanel({ variant = "inline", buttonClassName, collapsed = false, host = false }) {
   const {
     identity,
     context,
@@ -94,7 +96,8 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   const sendLock = useRef(false);
   const [sendError, setSendError] = useState(null);
 
-  const [open, setOpen] = useState(false);
+  // One expanded surface for the whole app: every entry point shares this state.
+  const [open, setOpen] = useAmeenOpen();
   const [expanded, setExpanded] = useState(false);
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -145,6 +148,9 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     // A scoped route opens its conversation only AFTER the server has stated the scope: the
     // conversation is bound to the verified ids, so one opened ahead of that verdict would be
     // bound to nothing while every question carried a committee — a refusal on a legitimate ask.
+    // Only the host opens a thread: a trigger instance shares the state but owns no conversation,
+    // so one reader never has two threads (and two voices) running.
+    if (!host) return;
     const scopeReady = !route.orgRef || verified;
     if (!open || conversation || !isActive || accessDenied || !scopeReady) return;
     let cancelled = false;
@@ -241,6 +247,7 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   }, [open, loading, lastReplyText]);
 
   useEffect(() => {
+    if (!host) return;
     if (!voiceOn || !open || !lastReplyText) return;
     if (spokenRef.current === lastReplyText) return;
     spokenRef.current = lastReplyText;
@@ -306,6 +313,7 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
   // A contextual quick action asks «أمين» a question: open the surface and send it in the
   // CURRENT scope. The prompt is consumed once, so it can never re-fire on a later render.
   useEffect(() => {
+    if (!host) return;
     if (!pendingPrompt || !isActive || accessDenied || verifyFailed) return;
     setOpen(true);
     setScopeNotice(null);
@@ -313,6 +321,14 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
     send(pendingPrompt);
     consumeAmeenPrompt();
   }, [pendingPrompt, conversation, loading, isActive, accessDenied]);
+
+  // ── Hearing: one recognizer, one dispatch. A spoken turn goes through the SAME governed
+  //    pipeline as a typed one — there is no second path into «أمين». ──
+  const voiceInput = useAmeenVoiceInput({ lang, onFinal: (text) => send(text) });
+  const { stop: stopVoice } = voiceInput;
+  useEffect(() => {
+    if (!open) stopVoice();
+  }, [open, stopVoice]);
 
   const disabled = !isActive || accessDenied || verifyFailed || sending || loading || !conversation || conversation.metadata?.scope !== scopeKey;
 
@@ -497,52 +513,118 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
         </div>
 
         {isActive && !accessDenied && (
-          <div className="p-3 border-t border-border flex gap-2 bg-card" dir="auto">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
-              placeholder={t("اكتب رسالتك…", "Type your message…")}
-              className="flex-1 px-3.5 py-2.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/30 transition-colors"
-              disabled={disabled}
-            />
-            <Button
-              size="icon"
-              onClick={() => send()}
-              disabled={disabled || !input.trim()}
-              className="rounded-lg shrink-0"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+          <div className="p-3 border-t border-border bg-card space-y-2" dir="auto">
+            {voiceInput.listening && (
+              <p className="text-xs text-muted-foreground leading-relaxed px-1" role="status" aria-live="polite">
+                {voiceInput.interim || t("أستمع إليك…", "Listening…")}
+              </p>
+            )}
+            {voiceInput.state === "denied" && (
+              <p className="text-xs text-destructive leading-relaxed px-1">
+                {t(
+                  "لم يُسمح باستخدام الميكروفون. يمكنك الكتابة بدلًا منه.",
+                  "Microphone access was refused. You can type instead."
+                )}
+              </p>
+            )}
+            {!voiceInput.supported && (
+              <p className="text-[11px] text-muted-foreground leading-relaxed px-1">
+                {t(
+                  "الإدخال الصوتي غير متاح في هذا المتصفح — الكتابة تعمل كاملة.",
+                  "Voice input is not available in this browser — typing works fully."
+                )}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <Button
+                size="icon"
+                variant={voiceInput.listening ? "default" : "outline"}
+                onClick={() => {
+                  if (voiceInput.listening) { voiceInput.stop(); return; }
+                  speech.stop();
+                  voiceInput.start();
+                }}
+                disabled={disabled || !voiceInput.supported}
+                aria-pressed={voiceInput.listening}
+                aria-label={voiceInput.listening ? t("إيقاف الاستماع", "Stop listening") : t("تحدّث مع أمين", "Talk to Ameen")}
+                title={voiceInput.listening ? t("إيقاف الاستماع", "Stop listening") : t("تحدّث مع أمين", "Talk to Ameen")}
+                className="rounded-lg shrink-0"
+              >
+                {voiceInput.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </Button>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
+                placeholder={t("اكتب رسالتك…", "Type your message…")}
+                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary/30 transition-colors"
+                disabled={disabled}
+              />
+              <Button
+                size="icon"
+                onClick={() => send()}
+                disabled={disabled || !input.trim()}
+                className="rounded-lg shrink-0"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         )}
       </SheetContent>
     </Sheet>
   );
 
-  // Inside the shell sidebar: a full navigation row when open, a round icon when collapsed.
-  // Same panel, same identity — only the entry point differs.
-  if (variant === "nav") {
-    return panel(
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        title={collapsed ? name : undefined}
-        aria-label={name}
-        className={cn(
-          "flex items-center w-full min-h-[46px] rounded-md bg-white/10 text-sidebar-foreground transition-colors",
-          "hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
-          collapsed ? "justify-center px-0" : "gap-3 px-2.5"
-        )}
-      >
-        <AmeenEmblem size={20} tone="inverse" />
-        {!collapsed && <span className="text-[15px] font-medium truncate">{name}</span>}
-      </button>
+  // ── ONE expanded surface, many entry points. ──
+  // The host renders the panel; every other entry point is a trigger into the same shared
+  // state, so the sidebar row and the corner orb can never open two panels, two microphones
+  // or two voices for one reader.
+  if (!host) {
+    if (variant === "nav") {
+      return (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          title={collapsed ? name : undefined}
+          aria-label={name}
+          className={cn(
+            "flex items-center w-full min-h-[46px] rounded-md bg-white/10 text-sidebar-foreground transition-colors",
+            "hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+            collapsed ? "justify-center px-0" : "gap-3 px-2.5"
+          )}
+        >
+          <AmeenEmblem size={20} tone="inverse" />
+          {!collapsed && <span className="text-[15px] font-medium truncate">{name}</span>}
+        </button>
+      );
+    }
+
+    if (variant === "floating") {
+      return (
+        <button
+          onClick={() => setOpen(true)}
+          className={cn(
+            "flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-full bg-primary text-primary-foreground shadow-elevation-3 hover:bg-primary-dark transition-all duration-200 ease-sovereign hover:scale-105",
+            buttonClassName
+          )}
+          aria-label={name}
+        >
+          <AmeenEmblem size={22} tone="inverse" />
+          <span className="text-xs font-semibold whitespace-nowrap">{name}</span>
+        </button>
+      );
+    }
+
+    return (
+      <Button size="sm" variant="outline" className={buttonClassName} onClick={() => setOpen(true)}>
+        <AmeenEmblem size={16} tone="outline" />
+        {name}
+      </Button>
     );
   }
 
-  if (variant === "floating") {
-    return panel(
+  return panel(
+    variant === "floating" ? (
       <button
         onClick={() => setOpen(true)}
         className={cn(
@@ -554,13 +636,11 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
         <AmeenEmblem size={22} tone="inverse" />
         <span className="text-xs font-semibold whitespace-nowrap">{name}</span>
       </button>
-    );
-  }
-
-  return panel(
-    <Button size="sm" variant="outline" className={buttonClassName} onClick={() => setOpen(true)}>
-      <AmeenEmblem size={16} tone="outline" />
-      {name}
-    </Button>
+    ) : (
+      <Button size="sm" variant="outline" className={buttonClassName} onClick={() => setOpen(true)}>
+        <AmeenEmblem size={16} tone="outline" />
+        {name}
+      </Button>
+    )
   );
 }
