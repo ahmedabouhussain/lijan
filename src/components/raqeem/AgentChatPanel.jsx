@@ -23,7 +23,7 @@ import AmeenEmblem from "@/components/ameen/AmeenEmblem";
 import MessageBubble from "./copilot/MessageBubble";
 import { cn } from "@/lib/utils";
 import { AMEEN_AGENT_NAME } from "@/lib/ameenAgent";
-import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext";
+import { AMEEN_SANDBOX_AGENT_NAME } from "@/lib/ameenContext.js";
 import { nameOf } from "@/lib/l10n";
 import {
   stripAmeenDirective,
@@ -34,7 +34,7 @@ import useAmeenSpeech from "@/hooks/useAmeenSpeech";
 import useAmeenVoiceInput from "@/hooks/useAmeenVoiceInput";
 import { useAmeenOpen, takeAmeenListening } from "@/lib/ameenPanel";
 import { ameenName } from "@/lib/ameenIdentity";
-import { useAmeen } from "@/lib/AmeenContext";
+import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useEffectiveActor } from "@/lib/EffectiveActorContext";
 
 /**

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Seal } from "./LiveBar";
 import { Button } from "@/components/ui/button";
-import { useAmeen } from "@/lib/AmeenContext";
+import { useAmeen } from "@/lib/AmeenContext.jsx";
 import { useLanguage } from "@/lib/LanguageContext";
 import { ameenName } from "@/lib/ameenIdentity";
 import { requestAmeenListening, setAmeenOpen } from "@/lib/ameenPanel";

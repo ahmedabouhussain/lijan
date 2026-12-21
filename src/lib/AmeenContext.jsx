@@ -19,7 +19,7 @@ import {
   getAmeenContext,
   getAmeenRoleProfile,
 } from "@/lib/ameenAgent";
-import { resolveAmeenRoute } from "@/lib/ameenContext";
+import { resolveAmeenRoute } from "@/lib/ameenContext.js";
 
 const AmeenContext = createContext(null);
 

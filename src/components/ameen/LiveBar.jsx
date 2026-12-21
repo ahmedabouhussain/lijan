@@ -7,7 +7,7 @@ import {
   VolumeX,
   AudioLines,
 } from "lucide-react";
-import { useAmeen } from "@/lib/AmeenContext";
+import { useAmeen } from "@/lib/AmeenContext.jsx";
 import AmeenEmblem from "./AmeenEmblem";
 import "./live.css";
 export function Seal({ power = 0, mode = "astro", small = false }) {
