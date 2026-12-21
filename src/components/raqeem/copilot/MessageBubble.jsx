@@ -46,7 +46,9 @@ export default function MessageBubble({ message }) {
   }
 
   return (
-    <div className="flex justify-start gap-2.5">
+    // The row itself carries the bubble's direction, so an Arabic reply inside an English
+    // interface starts from the right — its true start — instead of hugging the left edge.
+    <div dir={bubbleDir} className="flex justify-start gap-2.5">
       <div className="shrink-0 mt-0.5">
         <AmeenEmblem size={30} tone="outline" />
       </div>

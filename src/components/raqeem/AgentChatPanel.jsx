@@ -160,9 +160,9 @@ export default function AgentChatPanel({ variant = "inline", buttonClassName, co
             name: `${name} · ${scopeName || contextLabel}`,
             context:
               lang === "ar"
-                ? `السياق: ${contextLabel} · الدور: ${roleLabel} · لغة الرد: العربية الفصحى الرسمية`
-                : `Context: ${contextLabel} · Role: ${roleLabel} · Reply language: English only — write the entire reply in English, including headings, labels and table columns.`,
-            ...meta, ui_locale: lang, response_language: lang,
+                ? `السياق: ${contextLabel} · الدور: ${roleLabel} · لغة الرد: لغة رسالة المستخدم — العربية مدعومة كاملة بأي لهجة، والإنجليزية عند الكتابة بها`
+                : `Context: ${contextLabel} · Role: ${roleLabel} · Reply language: the language of the user's message — Arabic is fully supported in any dialect, English when written in English.`,
+            ...meta, ui_locale: lang, response_language: "auto",
           },
         });
         if (!cancelled) {

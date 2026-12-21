@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { resolvePrincipal, authorizeRead, refusalBody, refusalStatus } from '../../shared/governedReadPolicy.ts';
-import { buildAmeenLanguageContract } from '../../shared/ameenLanguageContract.ts';
+import { buildAmeenLanguageContract, resolveReplyLanguage } from '../../shared/ameenLanguageContract.ts';
 
 // SendAmeenMessage — the ONE path a consultation takes into «أمين».
 //
@@ -78,6 +78,12 @@ export default async function (req) {
       return refuse('invalid_request', 400);
     }
 
+    // ── The reply follows the language the user actually wrote in; the interface locale is the
+    //    fallback only. An Arabic question is answered in Arabic on an English interface, in any
+    //    dialect, and a committee answer is bound to the committee it was asked from. ──
+    const replyLanguage = resolveReplyLanguage(language, question);
+    let scopeLabel: string | null = null;
+
     // ── The principal: a registered account, or a verified exploration session ──
     const callerUser = await base44.auth.me().catch(() => null);
     const presentsSession = body.demo_mode === true
@@ -111,6 +117,9 @@ export default async function (req) {
     if (body.committee_id) {
       const verdict = await authorizeRead({ base44, sr, principal, record: { committee_id: body.committee_id } });
       if (!verdict.allowed) return refuseRead(verdict.reason);
+      // The name comes from the VERIFIED record, never from the request body: a caller-supplied
+      // label could name another committee inside the contract.
+      scopeLabel = verdict.committee?.name_ar || verdict.committee?.name || verdict.committee?.name_en || null;
       const boundCommitteeRef = meta.scope.split('::')[3];
       if (!meta.committee_id && ![verdict.committee.id, verdict.committee.public_id, verdict.committee.slug].includes(boundCommitteeRef)) {
         return refuse('not_found', 404);
@@ -145,14 +154,24 @@ export default async function (req) {
       }).catch(() => {});
     }
 
-    const content = buildAmeenLanguageContract(language) + '\n' + question.replace(/\[\[\/?AMEEN-LOCALE\]\]/g, '');
+    const content = buildAmeenLanguageContract(language, {
+      text: question,
+      scopeLabel,
+      contextLabel: meta.context_key || null,
+    }) + '\n' + question.replace(/\[\[\/?AMEEN-LOCALE\]\]/g, '');
     // ── The turn is POSTED BY THE CALLER'S OWN SESSION. A conversation belongs to the identity
     //    that opened it: the platform refuses a service-role read AND write into it ("belongs to
     //    another user"), and the client a function builds from the request cannot carry an
     //    anonymous visitor's identity. So the server does exactly what only the server may do —
     //    verify the principal and the scope binding, apply the locale contract, record the
     //    transition — and returns the prepared turn, which the browser posts as itself. ──
-    return Response.json({ ok: true, language, direction: language === 'ar' ? 'rtl' : 'ltr', content });
+    return Response.json({
+      ok: true,
+      language: replyLanguage,
+      ui_locale: language,
+      direction: replyLanguage === 'ar' ? 'rtl' : 'ltr',
+      content,
+    });
   } catch (error) {
     return refuse('failed', 500);
   }
