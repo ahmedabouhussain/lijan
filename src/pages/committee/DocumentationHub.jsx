@@ -58,15 +58,18 @@ export default function DocumentationHub() {
         </div>
       ) : (
         <>
-          <DocumentationPackHero
-            release={release}
-            isAr={isAr}
-            t={t}
-            title={pageTitle}
-            description={pageDescription}
-            onDownloadPack={pack.downloadPack}
-            packState={pack.busy.pack}
-          />
+          {/* Screen identity; on paper the printed cover carries it instead. */}
+          <div data-docs-chrome>
+            <DocumentationPackHero
+              release={release}
+              isAr={isAr}
+              t={t}
+              title={pageTitle}
+              description={pageDescription}
+              onDownloadPack={pack.downloadPack}
+              packState={pack.busy.pack}
+            />
+          </div>
 
           {notice && (
             <div
@@ -95,7 +98,9 @@ export default function DocumentationHub() {
             </div>
           )}
 
-          <DocumentationSummary release={release} isAr={isAr} />
+          <div data-docs-chrome>
+            <DocumentationSummary release={release} isAr={isAr} />
+          </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2" data-docs-chrome>
             <div

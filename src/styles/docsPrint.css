@@ -28,6 +28,103 @@
     background: #ffffff !important;
   }
 
+  /* ── Cover ───────────────────────────────────────────────────────────────────────────────
+     The two approved marks are printed at their natural aspect, at a size that stays sharp:
+     LIJAN as the primary mark, CONNECTION as the parent endorsement. */
+  .docs-cover {
+    padding: 0 0 10mm;
+    margin: 0 0 8mm;
+    border-bottom: 1.5pt solid #8a1538;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .docs-cover-logos {
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    margin-bottom: 8mm;
+  }
+
+  .docs-cover-logo {
+    display: block;
+    width: auto;
+    object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .docs-cover-logo-lijan {
+    height: 18mm;
+    max-width: 62mm;
+  }
+
+  .docs-cover-logo-connection {
+    height: 11mm;
+    max-width: 46mm;
+  }
+
+  .docs-cover-rule {
+    width: 1px;
+    height: 13mm;
+    background: #d8d2c8;
+    flex: 0 0 auto;
+  }
+
+  .docs-cover-eyebrow {
+    margin: 0 0 2mm;
+    font-size: 9pt;
+    letter-spacing: 0.04em;
+    color: #6f7176;
+    text-transform: none;
+  }
+
+  [dir="rtl"] .docs-cover-eyebrow {
+    letter-spacing: 0;
+  }
+
+  .docs-cover-title {
+    margin: 0;
+    font-size: 22pt;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #8a1538;
+    letter-spacing: -0.01em;
+  }
+
+  [dir="rtl"] .docs-cover-title {
+    font-family: "Noto Naskh Arabic", serif;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .docs-cover-company {
+    margin: 3mm 0 0;
+    font-size: 11pt;
+    font-weight: 600;
+    color: #1f2023;
+  }
+
+  .docs-cover-meta {
+    margin: 2mm 0 0;
+    font-size: 9pt;
+    color: #4a4c52;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .docs-cover-classification {
+    margin: 4mm 0 0;
+    font-size: 9pt;
+    font-weight: 600;
+    color: #8a1538;
+  }
+
+  .docs-cover-dot {
+    margin: 0 1.5mm;
+    color: #b59358;
+  }
+
   .docs-manifest table {
     width: 100%;
     border-collapse: collapse;

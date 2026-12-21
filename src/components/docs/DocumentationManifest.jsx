@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Download, Loader2 } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER, CLASSIFICATION_LABELS, FORMAT_LABELS } from "@/lib/docs/releaseLabels";
+import { BRAND, BRAND_LOGO_URL, CONNECTION_LOGO_URL } from "@/lib/brand";
 
 /**
  * DocumentationManifest — the executive contents table of the pack.
@@ -45,20 +46,48 @@ export default function DocumentationManifest({
 
   return (
     <section className="docs-manifest raqeem-card overflow-hidden" aria-label={t("فهرس الحزمة", "Pack contents")}>
-      {/* Print-only header: the paper that leaves the screen carries the pack's identity. */}
-      <div className="hidden print:block border-b border-border p-4">
-        <p className="text-xs text-muted-foreground">
-          {isAr ? release?.classification_ar : release?.classification_en}
+      {/* Print cover: the paper that leaves the screen carries the pack's identity — the two
+          approved marks, the title in clear type, and the classification it is handled under. */}
+      <div className="docs-cover hidden print:block">
+        <div className="docs-cover-logos">
+          <img
+            src={BRAND_LOGO_URL}
+            alt={isAr ? "شعار منصة لِجان™" : "LIJAN™ platform logo"}
+            className="docs-cover-logo docs-cover-logo-lijan"
+          />
+          <span className="docs-cover-rule" aria-hidden="true" />
+          <img
+            src={CONNECTION_LOGO_URL}
+            alt="CONNECTION™"
+            className="docs-cover-logo docs-cover-logo-connection"
+          />
+        </div>
+
+        <p className="docs-cover-eyebrow">
+          {isAr ? BRAND.descriptorAr : BRAND.descriptorEn}
         </p>
-        <h2 className="ui-title mt-1 text-lg">
-          {isAr ? release?.title_ar : release?.title_en}
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+
+        <h1 className="docs-cover-title">{isAr ? release?.title_ar : release?.title_en}</h1>
+
+        <p className="docs-cover-company">
+          {isAr ? BRAND.nameAr : BRAND.nameEn}
+          {BRAND.trademark}
+          <span className="docs-cover-dot" aria-hidden="true">·</span>
+          {isAr ? BRAND.poweredByAr : BRAND.poweredBy}
+        </p>
+
+        <p className="docs-cover-meta">
           {isAr ? release?.release_badge_ar : release?.release_badge_en}
-          {" · "}
+          <span className="docs-cover-dot" aria-hidden="true">·</span>
           {isAr ? `${(items || []).length} وثيقة` : `${(items || []).length} documents`}
-          {" · "}
+          <span className="docs-cover-dot" aria-hidden="true">·</span>
           {isAr ? `${totalFiles} ملفًا` : `${totalFiles} files`}
+          <span className="docs-cover-dot" aria-hidden="true">·</span>
+          {isAr ? "نسختان: العربية والإنجليزية" : "Two editions: Arabic and English"}
+        </p>
+
+        <p className="docs-cover-classification">
+          {isAr ? release?.classification_ar : release?.classification_en}
         </p>
       </div>
 
