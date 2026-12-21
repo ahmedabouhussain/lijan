@@ -1,1 +1,1 @@
-export {spokenForm} from "../../base44/shared/ameenSpoken.ts";
+export { spokenForm } from "../../base44/shared/ameenSpoken.ts";

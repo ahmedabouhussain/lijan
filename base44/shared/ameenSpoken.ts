@@ -205,12 +205,20 @@ export function spokenForm(value, lang = "ar") {
     .replace(/https?:\/\/\S+|\S+@\S+\.\S+/gi, " ")
     .replace(/(\d)[,٬](?=\d{3}(?:\D|$))/g, "$1")
     .replace(/٫/g, ".")
-    .replace(/(\d{4}-\d{2}-\d{2})T(\d\d:\d\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)/g, (full, d, h, tz)=>{
-     const t=Date.parse(d+"T"+h+tz);
-     if(!Number.isFinite(t))return full;
-     const local = new Date(t+3*3600000).toISOString();
-     return local.slice(0,10)+(ar?" الساعة ":" at ")+local.slice(11,16)+(ar?" بتوقيت الدوحة":" Doha time");
-    });
+    .replace(
+      /(\d{4}-\d{2}-\d{2})T(\d\d:\d\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)/g,
+      (full, d, h, tz) => {
+        const t = Date.parse(d + "T" + h + tz);
+        if (!Number.isFinite(t)) return full;
+        const local = new Date(t + 3 * 3600000).toISOString();
+        return (
+          local.slice(0, 10) +
+          (ar ? " الساعة " : " at ") +
+          local.slice(11, 16) +
+          (ar ? " بتوقيت الدوحة" : " Doha time")
+        );
+      },
+    );
   if (ar)
     str = str
       .replace(
@@ -269,7 +277,10 @@ export function spokenForm(value, lang = "ar") {
           );
         },
       )
-      .replace(/رقم\s+(\d{1,6})\s*[/–—-]\s*((?:19|20)\d{2})(?!\d)/g,(_,n,y)=>"رقم "+num(+n)+" لسنة "+num(+y,true))
+      .replace(
+        /رقم\s+(\d{1,6})\s*[/–—-]\s*((?:19|20)\d{2})(?!\d)/g,
+        (_, n, y) => "رقم " + num(+n) + " لسنة " + num(+y, true),
+      )
       .replace(
         /(?<!\d)((?:19|20)\d{2})\s*[-/–—]\s*((?:19|20)\d{2})(?!\d)/g,
         (_, a, b) => num(+a, true) + " إلى " + num(+b, true),
@@ -282,7 +293,7 @@ export function spokenForm(value, lang = "ar") {
         /(سنة|عام)\s+((?:19|20)\d{2})(?!\d)/g,
         (_, a, y) => a + " " + num(+y, true),
       )
-      .replace(/(^|[\s(])[−-](?=\d+(?:\.\d+)?\s*[%٪])/g,"$1سالب ")
+      .replace(/(^|[\s(])[−-](?=\d+(?:\.\d+)?\s*[%٪])/g, "$1سالب ")
       .replace(/(\d+(?:\.\d+)?)\s*[%٪]/g, "$1 في المئة")
       .replace(
         /(\d+)\.(\d+)/g,

@@ -14,7 +14,7 @@ import {
 } from "../../shared/membershipEffect.ts";
 import { recordBelongsToSessionScope } from "../../shared/showcaseSession.ts";
 
-import {spokenForm} from "../../shared/ameenSpoken.ts";
+import { spokenForm } from "../../shared/ameenSpoken.ts";
 const refuse = (code = "unavailable", status = 403) =>
   Response.json({ code }, { status });
 const clean = (s: any, n = 100) =>
@@ -222,7 +222,18 @@ async function scope(api: any, user: any, b: any) {
     return null;
   info.committee = label(c, ar, "name");
   info.role = read.role;
-  info.roleSpoken = ({chair:"رئيس اللَّجنة",vice_chair:"نائب رئيس اللَّجنة",secretary:"أَمين السِّرّ",committee_administrator:"مدير اللَّجنة",member:"عُضو",alternate:"عُضو بديل",advisor:"مُستشار",observer:"مُراقِب"} as Record<string,string>)[read.role];
+  info.roleSpoken = (
+    {
+      chair: "رئيس اللَّجنة",
+      vice_chair: "نائب رئيس اللَّجنة",
+      secretary: "أَمين السِّرّ",
+      committee_administrator: "مدير اللَّجنة",
+      member: "عُضو",
+      alternate: "عُضو بديل",
+      advisor: "مُستشار",
+      observer: "مُراقِب",
+    } as Record<string, string>
+  )[read.role];
   info.context = kind;
   info.delegation = !!guard?.delegation_applied;
   info.authority =
@@ -273,7 +284,8 @@ async function scope(api: any, user: any, b: any) {
         meeting: "meetings",
         decision: "decisions",
         documents: "documents",
-        minutes:"minutes", actions:"actions",
+        minutes: "minutes",
+        actions: "actions",
       };
       if (focus && !focusTable[kind] && kind !== "workgroup")
         throw Error("unavailable");
@@ -351,11 +363,25 @@ async function scope(api: any, user: any, b: any) {
                   .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) % 16))
                   .match(/^(?:رقم\s*)?(\d{1,6})\s*[/–—-]\s*((?:19|20)\d{2})$/);
                 if (ref)
-                  rec.spokenReference =
-                    spokenForm("رقم "+ref[1]+"/"+ref[2],"ar");
-                if(typeof rec.progress_percent==="number")rec.spokenProgress=spokenForm(rec.progress_percent+"%","ar");
-                for(const key of ["date","deadline","approved_date","issued_date","issued_at"]){
-                   const v=rec[key];if(v&&/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(v))rec[key+"_spoken"]=spokenForm(v,"ar");
+                  rec.spokenReference = spokenForm(
+                    "رقم " + ref[1] + "/" + ref[2],
+                    "ar",
+                  );
+                if (typeof rec.progress_percent === "number")
+                  rec.spokenProgress = spokenForm(
+                    rec.progress_percent + "%",
+                    "ar",
+                  );
+                for (const key of [
+                  "date",
+                  "deadline",
+                  "approved_date",
+                  "issued_date",
+                  "issued_at",
+                ]) {
+                  const v = rec[key];
+                  if (v && /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(v))
+                    rec[key + "_spoken"] = spokenForm(v, "ar");
                 }
               }
               return rec;
@@ -435,13 +461,16 @@ export default async function (req: Request) {
       else await finish(sr, l);
     }
     let brief = JSON.stringify(info);
-    if(brief.length>13000 && info.selectedRecords){
-     const lists=Object.values(info.selectedRecords).filter(Array.isArray) as any[][];
-     while(brief.length>13000){
-        const longest=lists.sort((a,b)=>b.length-a.length)[0];
-        if(!longest||longest.length<=1)break;
-        longest.pop();brief=JSON.stringify(info);
-     }
+    if (brief.length > 13000 && info.selectedRecords) {
+      const lists = Object.values(info.selectedRecords).filter(
+        Array.isArray,
+      ) as any[][];
+      while (brief.length > 13000) {
+        const longest = lists.sort((a, b) => b.length - a.length)[0];
+        if (!longest || longest.length <= 1) break;
+        longest.pop();
+        brief = JSON.stringify(info);
+      }
     }
     if (brief.length > 14000) return refuse("narrow_scope");
     await audit("requested", b);

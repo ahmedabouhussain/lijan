@@ -1,13 +1,9 @@
-// LIJAN™ — «أمين» hears you.
-//
-// Live dictation through the browser's own recognizer: no audio leaves through a path the
-// institution did not choose, no recording is kept, and the moment the turn is captured the
-// recognizer is torn down.
-//
+// Optional browser dictation may be remote. The panel discloses this before use.
 // The turn is dispatched EXACTLY ONCE. Browsers fire `end`, `result` and `error` in orders
 // that are not consistent across engines; a turn id guards the dispatch so a completed
 // question never needs a second click on Send.
 
+import { delivery } from "@/lib/ameenDelivery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 function getRecognition() {
@@ -63,14 +59,19 @@ export default function useAmeenVoiceInput({ lang = "ar", onFinal } = {}) {
     setInterim("");
 
     const recognition = new Recognition();
-    recognition.lang = lang === "ar" ? "ar-SA" : "en-US";
+    recognition.lang =
+      lang === "ar"
+        ? { egypt: "ar-EG", gulf: "ar-QA", formal: "ar-SA" }[delivery()] ||
+          "ar-SA"
+        : "en-US";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
       let pending = "";
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      finalRef.current = "";
+      for (let i = 0; i < event.results.length; i += 1) {
         const result = event.results[i];
         const text = result[0]?.transcript || "";
         if (result.isFinal) {
@@ -97,11 +98,16 @@ export default function useAmeenVoiceInput({ lang = "ar", onFinal } = {}) {
     recognition.onend = () => {
       // The engine's final transcript, or the captured interim when it ended without one —
       // a complete spoken question is not thrown away because the engine closed early.
-      const text = (finalRef.current || interimRef.current || "").trim();
+      const text = [finalRef.current, interimRef.current]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
       teardown();
       interimRef.current = "";
       setInterim("");
-      setState((prev) => (prev === "denied" || prev === "error" ? prev : "idle"));
+      setState((prev) =>
+        prev === "denied" || prev === "error" ? prev : "idle",
+      );
       if (!text || dispatchedRef.current) return;
       dispatchedRef.current = true;
       onFinalRef.current?.(text);
@@ -120,10 +126,26 @@ export default function useAmeenVoiceInput({ lang = "ar", onFinal } = {}) {
   }, [Recognition, lang, teardown]);
 
   // A closed panel, a changed scope or a sign-out never leaves a live microphone behind.
-  useEffect(() => () => teardown(), [teardown]);
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden && recognitionRef.current) stop();
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      teardown();
+    };
+  }, [stop, teardown]);
 
   return useMemo(
-    () => ({ supported, state, interim, start, stop, listening: state === "listening" }),
-    [supported, state, interim, start, stop]
+    () => ({
+      supported,
+      state,
+      interim,
+      start,
+      stop,
+      listening: state === "listening",
+    }),
+    [supported, state, interim, start, stop],
   );
 }

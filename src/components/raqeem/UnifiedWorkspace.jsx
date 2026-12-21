@@ -32,7 +32,7 @@ const ROLE_ICONS = {
 const ROLE_LABELS = {
   chair: { ar: "رئيس", en: "Chair" },
   vice_chair: { ar: "نائب الرئيس", en: "Vice Chair" },
-  secretary: { ar: "أمين", en: "Secretary" },
+  secretary: { ar: "أمين السر", en: "Secretary" },
   committee_administrator: { ar: "مدير اللجنة", en: "Committee Admin" },
   member: { ar: "عضو", en: "Member" },
   observer: { ar: "مراقب", en: "Observer" },
@@ -126,6 +126,7 @@ export default function UnifiedWorkspace() {
 
   if (organizations.length === 0) {
     return (
+     <div className="space-y-6"><AmeenWelcome name={displayName} capacity={displayJobTitle} organization={displayOrg} appointments={appointments}/>
       <EmptyState
         icon={Building2}
         title={t("لم تتم إضافتك إلى أي منظمة بعد", "You haven't been added to any organization yet")}
@@ -139,7 +140,7 @@ export default function UnifiedWorkspace() {
             {t("إنشاء بوابة منظمة", "Create Organization Portal")}
           </button>
         }
-      />
+      /></div>
     );
   }
 

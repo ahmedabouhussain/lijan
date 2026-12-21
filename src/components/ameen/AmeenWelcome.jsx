@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Mic,
@@ -42,6 +42,7 @@ export default function AmeenWelcome({
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const { actorId } = useAmeen();
+  const location = useLocation();
   const storageKey = WELCOME_KEY + actorId;
   const reduceMotion = useReducedMotion();
 
@@ -137,7 +138,7 @@ export default function AmeenWelcome({
 
   const begin = (kind) =>
     runTravel(() => {
-      const target = selected?.href || "/";
+      const target = selected?.href || location.pathname;
       dismiss();
       requestAmeenListening(target, kind);
       if (selected) navigate(target);
