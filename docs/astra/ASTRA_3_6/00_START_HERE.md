@@ -16,7 +16,7 @@ inventory, gaps, selected architecture, rollback and baseline behaviour tests.
 | Route → component → source-file crosswalk, every route | `01_Baseline/PARITY_MATRIX.json` | recorded, all `NOT RUN` |
 | Baseline counts reconciled against the mandate's reported inventory | `01_Baseline/BASELINE_FACTS.json` | **match, exact** |
 | The eight `FIXED-UNVERIFIED` defects: fix present in source | `05_Defects/DEFECT_REPRODUCTION.md` | static presence only |
-| Acceptance register, all 81 gates, none inferred | `02_Acceptance/ACCEPTANCE_REGISTER.json` | 1 PASS-STATIC · 76 NOT RUN · 12 BLOCKED |
+| Acceptance register, all 81 gates, none inferred | `02_Acceptance/ACCEPTANCE_REGISTER.json` | 1 PASS-STATIC · 60 NOT RUN · 20 BLOCKED |
 | Skill application register | `03_Skills/SKILL_APPLICATION_REGISTER.md` | 0 skills available as files |
 | Architecture decision and rollback | `04_Decisions/DECISION_LOG.md` | recorded |
 
@@ -67,7 +67,7 @@ release."*
 | Workflows | 3 |
 | Pages | 86 |
 | Components | 224 |
-| Routes declared | 103 (100 with `path`, 3 layout/redirect) |
+| Routes declared | 103 — 85 pages, 16 redirects, 2 layout wrappers |
 | Lazy-loaded routes | 56 |
 | Source lines (src + base44) | 112,709 |
 | Files in delivered tree | 873 |

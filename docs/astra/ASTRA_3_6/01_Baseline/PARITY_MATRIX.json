@@ -3,17 +3,18 @@
  "source": "src/App.jsx (parsed, not hand-written)",
  "mandate_ref": "ASTRA 3.6 §2.2 / BASE-04",
  "summary": {
-  "routes_with_path": 85,
+  "routes_with_path": 101,
+  "pages": 85,
   "redirects": 16,
   "layout_routes": 2,
   "total": 103,
-  "unresolved_source": 5
+  "unresolved_source": 1
  },
  "rows": [
   {
    "path": "/",
    "element": "EntryPortal",
-   "source_file": "src/pages/EntryPortal",
+   "source_file": "src/pages/EntryPortal.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -22,7 +23,7 @@
   {
    "path": "/explore",
    "element": "ExploreGateway",
-   "source_file": "src/pages/ExploreGateway",
+   "source_file": "src/pages/ExploreGateway.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -31,7 +32,7 @@
   {
    "path": "/explore/:personaSlug",
    "element": "ExploreSession",
-   "source_file": "src/pages/ExploreSession",
+   "source_file": "src/pages/ExploreSession.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -40,7 +41,7 @@
   {
    "path": "/create-portal",
    "element": "CreatePortal",
-   "source_file": "src/pages/CreatePortal",
+   "source_file": "src/pages/CreatePortal.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -49,7 +50,7 @@
   {
    "path": "/governance-policies",
    "element": "GovernancePolicies",
-   "source_file": "src/pages/GovernancePolicies",
+   "source_file": "src/pages/GovernancePolicies.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -58,7 +59,7 @@
   {
    "path": "/sovereign-standards",
    "element": "SovereignStandards",
-   "source_file": "src/pages/SovereignStandards",
+   "source_file": "src/pages/SovereignStandards.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -67,7 +68,7 @@
   {
    "path": "/committees-registry",
    "element": "PublicCommittees",
-   "source_file": "src/pages/PublicCommittees",
+   "source_file": "src/pages/PublicCommittees.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -76,7 +77,7 @@
   {
    "path": "/ai-register",
    "element": "PublicAIRegister",
-   "source_file": "src/pages/PublicAIRegister",
+   "source_file": "src/pages/PublicAIRegister.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -85,7 +86,7 @@
   {
    "path": "/platform-specification",
    "element": "PlatformSpecification",
-   "source_file": "src/pages/PlatformSpecification",
+   "source_file": "src/pages/PlatformSpecification.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -94,7 +95,7 @@
   {
    "path": "/verify/:type/:id",
    "element": "VerifyRecord",
-   "source_file": "src/pages/VerifyRecord",
+   "source_file": "src/pages/VerifyRecord.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -103,7 +104,7 @@
   {
    "path": "/guest/:token",
    "element": "GuestItemView",
-   "source_file": "src/pages/GuestItemView",
+   "source_file": "src/pages/GuestItemView.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -112,7 +113,7 @@
   {
    "path": "/extract/:token",
    "element": "ActionExtractView",
-   "source_file": "src/pages/ActionExtractView",
+   "source_file": "src/pages/ActionExtractView.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -121,7 +122,7 @@
   {
    "path": "/oauth-consent",
    "element": "OAuthConsent",
-   "source_file": "src/pages/OAuthConsent",
+   "source_file": "src/pages/OAuthConsent.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -130,7 +131,7 @@
   {
    "path": "/login",
    "element": "Login",
-   "source_file": "src/pages/Login",
+   "source_file": "src/pages/Login.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -139,7 +140,7 @@
   {
    "path": "/register",
    "element": "Register",
-   "source_file": "src/pages/Register",
+   "source_file": "src/pages/Register.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -148,7 +149,7 @@
   {
    "path": "/forgot-password",
    "element": "ForgotPassword",
-   "source_file": "src/pages/ForgotPassword",
+   "source_file": "src/pages/ForgotPassword.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -157,7 +158,7 @@
   {
    "path": "/reset-password",
    "element": "ResetPassword",
-   "source_file": "src/pages/ResetPassword",
+   "source_file": "src/pages/ResetPassword.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -184,7 +185,7 @@
   {
    "path": "(layout)",
    "element": "ProtectedRoute",
-   "source_file": null,
+   "source_file": "src/components/ProtectedRoute.jsx",
    "kind": "redirect",
    "redirect_to": "/login",
    "status": "NOT RUN",
@@ -193,7 +194,7 @@
   {
    "path": "(layout)",
    "element": "OrgLayout",
-   "source_file": "src/components/raqeem/OrgLayout",
+   "source_file": "src/components/raqeem/OrgLayout.jsx",
    "kind": "layout",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -202,7 +203,7 @@
   {
    "path": "/o/:orgRef",
    "element": "OrgPortal",
-   "source_file": "src/pages/OrgPortal",
+   "source_file": "src/pages/OrgPortal.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -211,7 +212,7 @@
   {
    "path": "/o/:orgRef/committees",
    "element": "OrgCommittees",
-   "source_file": "src/pages/OrgCommittees",
+   "source_file": "src/pages/OrgCommittees.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -220,7 +221,7 @@
   {
    "path": "/o/:orgRef/notifications",
    "element": "OrgNotifications",
-   "source_file": "src/pages/OrgNotifications",
+   "source_file": "src/pages/OrgNotifications.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -229,7 +230,7 @@
   {
    "path": "/o/:orgRef/admin",
    "element": "OrgAdmin",
-   "source_file": "src/pages/OrgAdmin",
+   "source_file": "src/pages/OrgAdmin.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -238,7 +239,7 @@
   {
    "path": "/o/:orgRef/create-committee",
    "element": "CommitteeCreateV2",
-   "source_file": "src/pages/CommitteeCreateV2",
+   "source_file": "src/pages/CommitteeCreateV2.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -247,7 +248,7 @@
   {
    "path": "(layout)",
    "element": "CommitteeLayout",
-   "source_file": "src/components/raqeem/CommitteeLayout",
+   "source_file": "src/components/raqeem/CommitteeLayout.jsx",
    "kind": "layout",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -256,7 +257,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef",
    "element": "CommitteeHome",
-   "source_file": "src/pages/committee/CommitteeHome",
+   "source_file": "src/pages/committee/CommitteeHome.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -265,7 +266,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/members",
    "element": "CommitteeMembers",
-   "source_file": "src/pages/committee/CommitteeMembers",
+   "source_file": "src/pages/committee/CommitteeMembers.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -274,7 +275,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/formation",
    "element": "CommitteeFormation",
-   "source_file": "src/pages/committee/CommitteeFormation",
+   "source_file": "src/pages/committee/CommitteeFormation.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -283,7 +284,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/establishment",
    "element": "CommitteeEstablishment",
-   "source_file": "src/pages/committee/CommitteeEstablishment",
+   "source_file": "src/pages/committee/CommitteeEstablishment.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -292,7 +293,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/formation-history",
    "element": "FormationHistory",
-   "source_file": "src/pages/committee/FormationHistory",
+   "source_file": "src/pages/committee/FormationHistory.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -301,7 +302,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/amendments",
    "element": "CommitteeAmendments",
-   "source_file": "src/pages/committee/CommitteeAmendments",
+   "source_file": "src/pages/committee/CommitteeAmendments.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -310,7 +311,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/roles",
    "element": "CommitteeRoles",
-   "source_file": "src/pages/committee/CommitteeRoles",
+   "source_file": "src/pages/committee/CommitteeRoles.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -319,7 +320,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/delegations",
    "element": "CommitteeDelegations",
-   "source_file": "src/pages/committee/CommitteeDelegations",
+   "source_file": "src/pages/committee/CommitteeDelegations.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -328,7 +329,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/alternates",
    "element": "CommitteeAlternates",
-   "source_file": "src/pages/committee/CommitteeAlternates",
+   "source_file": "src/pages/committee/CommitteeAlternates.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -337,7 +338,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/recusals",
    "element": "CommitteeRecusals",
-   "source_file": "src/pages/committee/CommitteeRecusals",
+   "source_file": "src/pages/committee/CommitteeRecusals.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -346,7 +347,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/meetings",
    "element": "MeetingsHub",
-   "source_file": "src/pages/committee/hubs/MeetingsHub",
+   "source_file": "src/pages/committee/hubs/MeetingsHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -355,7 +356,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/people",
    "element": "PeopleFormationHub",
-   "source_file": "src/pages/committee/hubs/PeopleFormationHub",
+   "source_file": "src/pages/committee/hubs/PeopleFormationHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -364,7 +365,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/records",
    "element": "RecordsHub",
-   "source_file": "src/pages/committee/hubs/RecordsHub",
+   "source_file": "src/pages/committee/hubs/RecordsHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -373,7 +374,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/execution",
    "element": "ExecutionHub",
-   "source_file": "src/pages/committee/hubs/ExecutionHub",
+   "source_file": "src/pages/committee/hubs/ExecutionHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -382,7 +383,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/intelligence",
    "element": "IntelligenceHub",
-   "source_file": "src/pages/committee/hubs/IntelligenceHub",
+   "source_file": "src/pages/committee/hubs/IntelligenceHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -391,7 +392,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/governance",
    "element": "GovernanceHub",
-   "source_file": "src/pages/committee/hubs/GovernanceHub",
+   "source_file": "src/pages/committee/hubs/GovernanceHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -400,7 +401,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/workstreams",
    "element": "CommitteeWorkstreams",
-   "source_file": "src/pages/committee/CommitteeWorkstreams",
+   "source_file": "src/pages/committee/CommitteeWorkstreams.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -409,7 +410,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/workstreams/:workstreamId",
    "element": "WorkstreamDetail",
-   "source_file": "src/pages/committee/WorkstreamDetail",
+   "source_file": "src/pages/committee/WorkstreamDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -418,7 +419,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/work-groups",
    "element": "CommitteeWorkstreams",
-   "source_file": "src/pages/committee/CommitteeWorkstreams",
+   "source_file": "src/pages/committee/CommitteeWorkstreams.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -427,7 +428,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/work-groups/:workstreamId",
    "element": "WorkstreamDetail",
-   "source_file": "src/pages/committee/WorkstreamDetail",
+   "source_file": "src/pages/committee/WorkstreamDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -436,7 +437,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/meetings/:id",
    "element": "MeetingDetail",
-   "source_file": "src/pages/MeetingDetail",
+   "source_file": "src/pages/MeetingDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -445,7 +446,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/calendar",
    "element": "CommitteeCalendar",
-   "source_file": "src/pages/committee/CommitteeCalendar",
+   "source_file": "src/pages/committee/CommitteeCalendar.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -454,7 +455,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/agenda",
    "element": "CommitteeAgenda",
-   "source_file": "src/pages/committee/CommitteeAgenda",
+   "source_file": "src/pages/committee/CommitteeAgenda.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -463,7 +464,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/packs",
    "element": "CommitteePacks",
-   "source_file": "src/pages/committee/CommitteePacks",
+   "source_file": "src/pages/committee/CommitteePacks.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -472,7 +473,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/attendance",
    "element": "CommitteeAttendance",
-   "source_file": "src/pages/committee/CommitteeAttendance",
+   "source_file": "src/pages/committee/CommitteeAttendance.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -481,7 +482,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/documents",
    "element": "CommitteeDocuments",
-   "source_file": "src/pages/committee/CommitteeDocuments",
+   "source_file": "src/pages/committee/CommitteeDocuments.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -490,7 +491,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/documents/:documentId",
    "element": "DocumentDetail",
-   "source_file": "src/pages/committee/DocumentDetail",
+   "source_file": "src/pages/committee/DocumentDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -499,7 +500,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/minutes",
    "element": "CommitteeMinutes",
-   "source_file": "src/pages/committee/CommitteeMinutes",
+   "source_file": "src/pages/committee/CommitteeMinutes.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -508,7 +509,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/voting",
    "element": "CommitteeVoting",
-   "source_file": "src/pages/committee/CommitteeVoting",
+   "source_file": "src/pages/committee/CommitteeVoting.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -517,7 +518,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/decisions",
    "element": "CommitteeDecisions",
-   "source_file": "src/pages/committee/CommitteeDecisions",
+   "source_file": "src/pages/committee/CommitteeDecisions.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -526,7 +527,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/decisions/:id",
    "element": "DecisionDetail",
-   "source_file": "src/pages/DecisionDetail",
+   "source_file": "src/pages/DecisionDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -535,7 +536,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/legislative-file/:id",
    "element": "LegislativeFileDetail",
-   "source_file": "src/pages/committee/LegislativeFileDetail",
+   "source_file": "src/pages/committee/LegislativeFileDetail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -544,7 +545,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/signatures",
    "element": "CommitteeSignatures",
-   "source_file": "src/pages/committee/CommitteeSignatures",
+   "source_file": "src/pages/committee/CommitteeSignatures.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -553,7 +554,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/actions",
    "element": "CommitteeActions",
-   "source_file": "src/pages/committee/CommitteeActions",
+   "source_file": "src/pages/committee/CommitteeActions.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -562,7 +563,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/evidence",
    "element": "CommitteeEvidence",
-   "source_file": "src/pages/committee/CommitteeEvidence",
+   "source_file": "src/pages/committee/CommitteeEvidence.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -571,7 +572,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/risks",
    "element": "CommitteeRisks",
-   "source_file": "src/pages/committee/CommitteeRisks",
+   "source_file": "src/pages/committee/CommitteeRisks.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -580,7 +581,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/dependencies",
    "element": "CommitteeDependencies",
-   "source_file": "src/pages/committee/CommitteeDependencies",
+   "source_file": "src/pages/committee/CommitteeDependencies.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -589,7 +590,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/escalations",
    "element": "CommitteeEscalations",
-   "source_file": "src/pages/committee/CommitteeEscalations",
+   "source_file": "src/pages/committee/CommitteeEscalations.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -598,7 +599,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/reports",
    "element": "CommitteeReports",
-   "source_file": "src/pages/committee/CommitteeReports",
+   "source_file": "src/pages/committee/CommitteeReports.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -607,7 +608,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/memory",
    "element": "CommitteeMemory",
-   "source_file": "src/pages/committee/CommitteeMemory",
+   "source_file": "src/pages/committee/CommitteeMemory.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -616,7 +617,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/ai",
    "element": "CommitteeAI",
-   "source_file": "src/pages/committee/CommitteeAI",
+   "source_file": "src/pages/committee/CommitteeAI.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -625,7 +626,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/audit",
    "element": "CommitteeAudit",
-   "source_file": "src/pages/committee/CommitteeAudit",
+   "source_file": "src/pages/committee/CommitteeAudit.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -634,7 +635,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/mandate",
    "element": "CommitteeMandate",
-   "source_file": "src/pages/committee/CommitteeMandate",
+   "source_file": "src/pages/committee/CommitteeMandate.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -643,7 +644,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/governance-rules",
    "element": "CommitteeGovernanceRules",
-   "source_file": "src/pages/committee/CommitteeGovernanceRules",
+   "source_file": "src/pages/committee/CommitteeGovernanceRules.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -652,7 +653,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/integrations",
    "element": "CommitteeIntegrations",
-   "source_file": "src/pages/committee/CommitteeIntegrations",
+   "source_file": "src/pages/committee/CommitteeIntegrations.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -661,7 +662,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/notifications",
    "element": "CommitteeNotifications",
-   "source_file": "src/pages/committee/CommitteeNotifications",
+   "source_file": "src/pages/committee/CommitteeNotifications.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -670,7 +671,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/closure",
    "element": "CommitteeClosure",
-   "source_file": "src/pages/committee/CommitteeClosure",
+   "source_file": "src/pages/committee/CommitteeClosure.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -679,7 +680,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/settings",
    "element": "CommitteeSettings",
-   "source_file": "src/pages/committee/CommitteeSettings",
+   "source_file": "src/pages/committee/CommitteeSettings.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -688,7 +689,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/products",
    "element": "ProductCatalog",
-   "source_file": "src/pages/committee/ProductCatalog",
+   "source_file": "src/pages/committee/ProductCatalog.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -697,7 +698,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/documentation",
    "element": "DocumentationHub",
-   "source_file": "src/pages/committee/DocumentationHub",
+   "source_file": "src/pages/committee/DocumentationHub.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -706,7 +707,7 @@
   {
    "path": "/organization-assets",
    "element": "OrganizationAssetsAdmin",
-   "source_file": "src/pages/OrganizationAssetsAdmin",
+   "source_file": "src/pages/OrganizationAssetsAdmin.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -715,7 +716,7 @@
   {
    "path": "/activity-log",
    "element": "ActivityLog",
-   "source_file": "src/pages/ActivityLog",
+   "source_file": "src/pages/ActivityLog.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -724,7 +725,7 @@
   {
    "path": "/audit-trail",
    "element": "AuditTrail",
-   "source_file": "src/pages/AuditTrail",
+   "source_file": "src/pages/AuditTrail.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -733,7 +734,7 @@
   {
    "path": "/minutes-archive",
    "element": "MinutesArchive",
-   "source_file": "src/pages/MinutesArchive",
+   "source_file": "src/pages/MinutesArchive.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -742,7 +743,7 @@
   {
    "path": "/notification-preferences",
    "element": "NotificationPreferences",
-   "source_file": "src/pages/NotificationPreferences",
+   "source_file": "src/pages/NotificationPreferences.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -751,7 +752,7 @@
   {
    "path": "/national-adoption-showcase",
    "element": "NationalAdoptionShowcase",
-   "source_file": "src/pages/NationalAdoptionShowcase",
+   "source_file": "src/pages/NationalAdoptionShowcase.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -760,7 +761,7 @@
   {
    "path": "/meetings/:id",
    "element": "LegacyRecordRedirect",
-   "source_file": null,
+   "source_file": "src/components/routing/LegacyRecordRedirect.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -769,7 +770,7 @@
   {
    "path": "/decisions/:id",
    "element": "LegacyRecordRedirect",
-   "source_file": null,
+   "source_file": "src/components/routing/LegacyRecordRedirect.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -778,7 +779,7 @@
   {
    "path": "/profile",
    "element": "Profile",
-   "source_file": "src/pages/Profile",
+   "source_file": "src/pages/Profile.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -787,7 +788,7 @@
   {
    "path": "/founder-vault",
    "element": "FounderVault",
-   "source_file": "src/pages/FounderVault",
+   "source_file": "src/pages/FounderVault.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -913,7 +914,7 @@
   {
    "path": "/committees/:id",
    "element": "LegacyCommitteeRedirect",
-   "source_file": null,
+   "source_file": "src/components/routing/LegacyCommitteeRedirect.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
@@ -922,7 +923,7 @@
   {
    "path": "/o/:orgRef/c/:committeeRef/charter",
    "element": "ParamRedirect",
-   "source_file": null,
+   "source_file": "src/components/routing/ParamRedirect.jsx",
    "kind": "page",
    "redirect_to": null,
    "status": "NOT RUN",
